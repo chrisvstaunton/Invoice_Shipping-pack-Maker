@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice_Shipping pack Maker</title>
+<style>
+:root{--ink:#111;--mut:#666;--line:#d4d4d4;--bg:#f3f3f1;--acc:#111;--warn:#a15c00;--err:#b00020;--ok:#1d6b35}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:420px 1fr;height:100vh}
+#side{overflow:auto;border-right:1px solid var(--line);background:#fff;padding:14px 16px 60px}
+#main{overflow:auto;padding:18px}
+h1{font-size:16px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:12px;margin-bottom:10px}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 10px 10px;margin:0 0 10px}
+legend{font-weight:600;padding:0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:11px;color:var(--mut);margin:6px 0 2px}
+input,select,textarea{width:100%;font:inherit;padding:5px 7px;border:1px solid #c8c8c8;border-radius:5px;background:#fff}
+textarea{resize:vertical;min-height:52px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:4px}
+.seg button{flex:1;border:0;background:#fff;padding:7px 4px;font:inherit;font-weight:600;cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.sm{padding:2px 7px;font-size:12px}
+.chk{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:12.5px;color:var(--ink)}
+.chk input{width:auto}
+table.ed{width:100%;border-collapse:collapse;font-size:11.5px}
+table.ed td,table.ed th{padding:2px;border-bottom:1px solid #eee;text-align:left;font-weight:500}
+table.ed input{padding:3px 4px;font-size:11.5px}
+.hide{display:none!important}
+tr.pkr td{border-bottom:1px solid #ccc;padding:6px 2px;vertical-align:top}
+tr.pkoff input.pc,tr.pkoff input.pr,tr.pkoff .pkdims{opacity:.4}
+.pkdims{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:3px}.pkdims small{display:block;font-size:10px;color:var(--mut)}
+.pk1 .chk{font-size:11.5px}
+#bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:0 0 12px}
+#bar .docs{display:flex;gap:10px;flex-wrap:wrap}
+#msgs{margin:0 0 14px;max-width:210mm}
+.msg{padding:5px 9px;border-radius:5px;margin:3px 0;font-size:12.5px}
+.msg.e{background:#fde8eb;color:var(--err)}
+.msg.w{background:#fff3df;color:var(--warn)}
+.msg.o{background:#e6f4ea;color:var(--ok)}
+.imgprev{max-height:34px;max-width:160px;vertical-align:middle;border:1px dashed #ccc;margin-left:6px}
+/* ---------- printable pages ---------- */
+.page{width:210mm;min-height:297mm;background:#fff;margin:0 0 16px;padding:13mm 17mm 13mm;box-shadow:0 1px 4px rgba(0,0,0,.12);
+  font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;line-height:1.32;color:#000;position:relative}
+.page p{margin:0 0 3pt}
+.page .tag{position:absolute;top:5mm;right:8mm;font:10px system-ui;color:#999}
+.hd .logo{height:15mm;max-width:70mm;object-fit:contain;display:block;margin-bottom:2mm}
+.hd .wordmark{font:800 24pt Arial;letter-spacing:.12em;margin-bottom:1mm}
+.hd .co{font-weight:700;font-size:10.5pt}
+.hd .gr{color:#555;font-size:8.5pt}
+.ttl{font-size:14pt;font-weight:700;margin:6mm 0 1mm}
+.ttlsub{font-style:italic;color:#555;font-size:9pt;margin-bottom:3mm}
+.page table{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:8.5pt}
+.page th,.page td{border:0.6pt solid #000;padding:1.6mm 2mm;vertical-align:top;text-align:left}
+.page th{font-weight:700}
+.page td.n,.page th.n{text-align:right;white-space:nowrap}
+.page tr.tot td{font-weight:700}
+.kv{margin:0 0 1pt}.kv b{font-weight:700}
+.h2{font-weight:700;margin:4mm 0 1mm}
+.it{font-style:italic;color:#444}
+.sig{margin-top:6mm}
+.sig img{height:12mm;vertical-align:bottom}
+.ul{display:inline-block;width:60mm;border-bottom:0.6pt solid #000;height:10mm;vertical-align:bottom}
+ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
+.ckbox{font-size:11pt}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  #app{display:block;height:auto}
+  #side,#bar,#msgs,.tag{display:none!important}
+  #main{padding:0;overflow:visible}
+  .page{box-shadow:none;margin:0;page-break-after:always;min-height:auto;height:297mm;overflow:hidden}
+  .page:last-child{page-break-after:auto}
+  .page.off{display:none}
+}
+.page.off{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v3 · 26 Nov 2026</small></h1>
+  <div class="sub">TB002 sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
+
+  <fieldset>
+    <legend>Shipment type</legend>
+    <div class="seg" id="segMode"><button data-v="sale">Sale</button><button data-v="demo">Demo</button><button data-v="return">Return to UK</button></div>
+    <div class="seg" id="segTrans"><button data-v="courier">Courier (DHL)</button><button data-v="van">Van – own delivery</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Document</legend>
+    <div class="row">
+      <div><label>Document / invoice no.</label><input id="doc_number"></div>
+      <div><label>Date</label><input id="date" type="date"></div>
+    </div>
+    <div class="row sale-only">
+      <div><label>Xero sales invoice no.</label><input id="sales_invoice_ref" placeholder="e.g. INV-0081"></div>
+      <div><label>Payment status</label><select id="payment_status"><option>PAID IN FULL</option><option>PAYMENT DUE</option><option>DEPOSIT PAID – BALANCE DUE</option></select></div>
+    </div>
+    <div style="margin-top:6px"><button class="btn sm" id="nextNo">Next number</button> <button class="btn sm" id="markIssued">Mark as issued</button> <span id="issuedInfo" class="sub"></span></div>
+  </fieldset>
+
+  <fieldset class="not-return">
+    <legend>Consignee</legend>
+    <div class="row">
+      <div><label>Saved consignees</label><select id="conSel"></select></div>
+      <div style="display:flex;align-items:flex-end;gap:6px"><button class="btn sm" id="conSave">Save</button><button class="btn sm" id="conNew">New</button><button class="btn sm" id="conDel">Delete</button></div>
+    </div>
+    <label>Name</label><input id="con_name">
+    <label>Attention</label><input id="con_attention">
+    <label>Address (one line per row, country last)</label><textarea id="con_address" rows="3"></textarea>
+    <div class="row3">
+      <div><label>Country</label><input id="con_country"></div>
+      <div><label>ISO code</label><input id="con_cc" maxlength="2" style="text-transform:uppercase"></div>
+      <div><label>Type</label><select id="con_type"><option value="business">Business</option><option value="private">Private</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Phone</label><input id="con_phone"></div>
+      <div><label>DHL ID type (optional)</label><input id="con_dhl" placeholder="e.g. IEC"></div>
+    </div>
+    <label>Customs / tax IDs (one per line, "EORI: DE…")</label><textarea id="con_ids" rows="2"></textarea>
+  </fieldset>
+
+  <fieldset class="return-only">
+    <legend>Collection abroad (return)</legend>
+    <label>Collect from (name)</label><input id="pk_name" value="Muoverti Limited">
+    <label>Attention / c/o</label><input id="pk_attention">
+    <label>Address (one line per row)</label><textarea id="pk_address" rows="3"></textarea>
+    <div class="row"><div><label>Country</label><input id="pk_country"></div><div><label>ISO code</label><input id="pk_cc" maxlength="2"></div></div>
+    <div class="row"><div><label>Original export / sale invoice</label><input id="orig_ref"></div><div><label>Original export MRN</label><input id="orig_mrn"></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Bikes</legend>
+    <label>Serial numbers (one per bike, one per line)</label><textarea id="serials" rows="2"></textarea>
+    <div class="row">
+      <div><label>Frame colour (optional)</label><input id="frame_colour"></div>
+      <div><label>Condition</label><input id="condition"></div>
+    </div>
+    <div class="row">
+      <div><label>Unit value</label><input id="unit_value" type="number" step="0.01"></div>
+      <div><label>Currency</label><select id="currency"><option>GBP</option><option>EUR</option><option>CHF</option><option>USD</option><option>AED</option></select></div>
+    </div>
+    <label>Extra invoice lines</label>
+    <table class="ed" id="extraTbl"><thead><tr><th>Description</th><th style="width:44px">Qty</th><th style="width:80px">Value</th><th style="width:22px"></th></tr></thead><tbody></tbody></table>
+    <button class="btn sm" id="addExtra">+ line</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Terms &amp; carrier</legend>
+    <div class="row">
+      <div><label>Incoterm</label><select id="incoterm"><option>DDP</option><option>DAP</option><option>EXW</option><option>FCA</option></select></div>
+      <div><label>Incoterm place</label><input id="incoterm_place"></div>
+    </div>
+    <div class="row">
+      <div><label>Duties &amp; taxes paid by</label><select id="duties"><option value="shipper">Shipper (MUOV)</option><option value="receiver">Receiver</option></select></div>
+      <div><label>Carrier / method</label><input id="carrier"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Packages (per bike)</legend>
+    <div class="row">
+      <div><label>Preset</label><select id="packPreset"><option value="cartons">3 cartons (courier)</option><option value="skid">Skid + accessory box (van)</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn sm" id="loadPreset">Load preset</button></div>
+    </div>
+    <table class="ed" id="pkTbl"><thead><tr><th style="width:84px">Select</th><th colspan="6">Box details</th><th></th></tr></thead><tbody></tbody></table>
+    <button class="btn sm" id="addPk">+ package</button>
+    <label class="chk"><input type="checkbox" id="weighed"> Weighed and measured for this shipment</label>
+  </fieldset>
+
+  <fieldset class="van-only">
+    <legend>Van</legend>
+    <div class="row"><div><label>Vehicle</label><input id="v_vehicle" value="Ford Transit"></div><div><label>Registration</label><input id="v_reg"></div></div>
+    <div class="row"><div><label>Driver</label><input id="v_driver" value="Chris Staunton"></div><div><label>Route</label><input id="v_route"></div></div>
+    <div class="row"><div><label>Customs agent</label><input id="v_agent"></div><div><label>Destination broker</label><input id="v_broker"></div></div>
+    <div class="row"><div><label>Export MRN</label><input id="v_mrn_export"></div><div><label>Import / transit MRN</label><input id="v_mrn_import"></div></div>
+    <label>GMR</label><input id="v_gmr">
+    <div class="sub" style="margin-top:4px">Blank MRN/GMR rows don't print. They stay on the checklist.</div>
+  </fieldset>
+
+  <fieldset class="courier-only not-return">
+    <legend>Customer letter</legend>
+    <label class="chk"><input type="checkbox" id="inc_letter"> Include customer letter</label>
+    <label>Extra paragraphs (one per line)</label><textarea id="letter_notes" rows="2"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>Logo &amp; signature</legend>
+    <label>Logo image</label><input type="file" id="logoFile" accept="image/*"><img id="logoPrev" class="imgprev hide" alt="">
+    <label>Signature image</label><input type="file" id="sigFile" accept="image/*"><img id="sigPrev" class="imgprev hide" alt="">
+    <label class="chk"><input type="checkbox" id="sign"> Put signature image on documents</label>
+    <div class="sub">Images are kept in this browser only.</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Save / load</legend>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm" id="saveJson">Download shipment file</button>
+      <label class="btn sm" style="margin:0;color:var(--ink)">Load shipment file<input type="file" id="loadJson" accept=".json" class="hide"></label>
+      <button class="btn sm" id="resetBtn">Reset form</button>
+    </div>
+    <label>Examples</label>
+    <select id="exSel"><option value="">— load a past shipment —</option></select>
+  </fieldset>
+</aside>
+
+<main id="main">
+  <div id="bar">
+    <button class="btn pri" id="printBtn">Print / Save PDF</button>
+    <div class="docs" id="docToggles"></div>
+  </div>
+  <div id="msgs"></div>
+  <div id="pages"></div>
+</main>
+</div>
+
+<script>
+/* ===================== fixed data ===================== */
+const CO = {
+  legal:"Muoverti Limited", brand:"MUOV",
+  address:["364 Stockley Close","West Drayton","UB7 9BL","United Kingdom"],
+  line:"364 Stockley Close · West Drayton · UB7 9BL · United Kingdom", town:"West Drayton",
+  eori:"GB188564161000", vat:"GB 188 5641 61", coNo:"8912142",
+  contact:"Chris Staunton", email:"chrisstaunton@muov.bike", phone:"+44 7703 163830",
+  reg:"www.muov.bike/pages/regulatory-notices", dhl:"237914817",
+  signName:"Chris Staunton", signTitle:"Director"
+};
+const PROD = {name:"MUOV Tilt Bike (TB002) – indoor smart exercise bicycle", short:"MUOV Tilt Bike", hs:"9506.91.10", origin:"United Kingdom"};
+const PRESETS = {
+  cartons:[
+    {c:"MUOV Tilt Bike – main box",s:true,l:120,w:33,h:56,n:38,g:40},
+    {c:"Frame box",s:false,l:100,w:12,h:80,n:7,g:8},
+    {c:"Accessory box (power supply & pedals)",s:false,l:38,w:50,h:32,n:5,g:6}],
+  skid:[
+    {c:"MUOV Tilt Bike{colour} on transport skid",s:true,l:120,w:80,h:100,n:50,g:50},
+    {c:"Accessory box (power supply & pedals)",s:false,l:50,w:30,h:30,n:5,g:8}]
+};
+const BUILTIN_CON = {
+  "veloroo":{name:"Veloroo UG (haftungsbeschränkt)",attention:"Richard Hudson / Oskar Brailsford",address:["Chausseestraße 124","10115 Berlin","Germany"],country:"Germany",cc:"DE",phone:"+49 32 221094664",ids:[["EORI","DE928542268137334"],["USt-IdNr","DE359262821"]],type:"business",dhl:""},
+  "arcturus":{name:"Arcturus Shipping CC",attention:"Yvan Nicolella",address:["23 Hohenort Avenue","Constantia Heights","Cape Town 7806","South Africa"],country:"South Africa",cc:"ZA",phone:"",ids:[["SARS customs code","CU25515649"]],type:"business",dhl:"IEC"},
+  "jan-herweijer":{name:"Jan Herweijer",attention:"",address:["Forchstrasse 2c","8703 Erlenbach","Switzerland"],country:"Switzerland",cc:"CH",phone:"+41 797888007",ids:[],type:"private",dhl:""},
+  "kemal-cingillioglu":{name:"Kemal Cingillioglu",attention:"",address:["30 Avenue de Grande Bretagne","98000 Monaco"],country:"Monaco",cc:"MC",phone:"+33 578633778",ids:[],type:"private",dhl:""}
+};
+const EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE MC".split(" "));
+const CHL = new Set(["CH","LI"]);
+const EXAMPLES = {
+  "Sale · courier · South Africa (INV-0065)":{mode:"sale",trans:"courier",doc_number:"CI-0065",date:"2026-09-29",sales_invoice_ref:"INV-0065",payment_status:"PAID IN FULL",conKey:"arcturus",serials:["15201100056"],condition:"New",currency:"EUR",unit_value:5995,extra:[],incoterm:"DDP",incoterm_place:"Cape Town",duties:"shipper",carrier:"DHL Express",preset:"cartons",inc_letter:true,letter_notes:"Muoverti pays all freight, South African duty and VAT. Nothing further is payable on delivery."},
+  "Sale · van · Monaco (INV-0067)":{mode:"sale",trans:"van",doc_number:"INV-0067",date:"2026-05-28",sales_invoice_ref:"INV-0067",payment_status:"PAID IN FULL",conKey:"kemal-cingillioglu",serials:["1521100047"],frame_colour:"Harlequin",condition:"New",currency:"GBP",unit_value:4995,extra:[{d:"Delivery and installation service – Monaco",q:1,v:250}],incoterm:"DAP",incoterm_place:"Monaco",duties:"receiver",carrier:"Personal delivery and installation by seller",preset:"skid",van:{reg:"YP26KPE",route:"UK → France → Monaco"}},
+  "Demo · courier · Berlin (INV-2608001)":{mode:"demo",trans:"courier",doc_number:"INV-2608001",date:"2026-08-05",conKey:"veloroo",serials:["1521100035"],condition:"Used demonstration unit",currency:"GBP",unit_value:2500,extra:[],incoterm:"DDP",incoterm_place:"Berlin",duties:"shipper",carrier:"DHL Express – Economy Select",preset:"cartons"},
+  "Demo · van · Switzerland (INV-0072)":{mode:"demo",trans:"van",doc_number:"INV-0072",date:"2026-05-28",conKey:"jan-herweijer",serials:["1521100038"],frame_colour:"Orange",condition:"Demonstration unit",currency:"GBP",unit_value:3000,extra:[],incoterm:"DAP",incoterm_place:"Erlenbach",duties:"receiver",carrier:"Personal delivery and installation by seller",preset:"skid",van:{reg:"YP26KPE",route:"UK → France → Italy → Switzerland (Chiasso/Brogeda)"}},
+  "Return · courier · Cannes → UK":{mode:"return",trans:"courier",doc_number:"PF-16201100012",date:"2026-07-10",pickup:{name:"Muoverti Limited",attention:"c/o Hôtel Belle Plage",address:["2 rue Brougham","06400 Cannes","France"],country:"France",cc:"FR"},orig_ref:"MUOV-1097",serials:["16201100012"],condition:"Unaltered since export",currency:"EUR",unit_value:5800,extra:[],incoterm:"DAP",incoterm_place:"West Drayton",duties:"receiver",carrier:"DHL Express",preset:"cartons",
+     pk:[{c:"Base box – Tiltbike base assembly",s:true,l:118,w:31,h:55,n:38,g:39.6},{c:"Frame box – Tiltbike frame",s:false,l:100,w:10,h:80,n:6,g:6.6},{c:"Accessories box",s:false,l:50,w:38,h:32,n:4,g:4.5}],weighed:true}
+};
+
+/* ===================== storage (safe) ===================== */
+const LS = {
+  get(k,d){try{const v=localStorage.getItem("muovpack."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("muovpack."+k,JSON.stringify(v))}catch(e){}}
+};
+let userCon = LS.get("consignees",{});
+let issued = LS.get("issued",[]);
+let logo = LS.get("logo",null), sigImg = LS.get("sig",null);
+let mode="sale", trans="courier";
+
+/* ===================== helpers ===================== */
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = v=>Number(v||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fdate = d=>{if(!d)return"";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})};
+const lines = t=>String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
+const g = n=>{const x=Number(n);return Number.isInteger(x)?String(x):String(+x.toFixed(2))};
+const allCon = ()=>Object.assign({},BUILTIN_CON,userCon);
+const today = ()=>new Date().toISOString().slice(0,10);
+
+function nextNumber(dateStr){
+  const d=dateStr||today(); const pre="INV-"+d.slice(2,4)+d.slice(5,7);
+  let max=0; issued.forEach(n=>{if(n.startsWith(pre)){const s=parseInt(n.slice(pre.length),10);if(s>max)max=s}});
+  return pre+String(max+1).padStart(3,"0");
+}
+
+/* ===================== form <-> state ===================== */
+function setSeg(id,v){document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+function extraRow(x={d:"",q:1,v:0}){
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input class="xd" value="${esc(x.d)}"></td><td><input class="xq" type="number" value="${x.q}"></td><td><input class="xv" type="number" step="0.01" value="${x.v}"></td><td><button class="btn sm xdel">×</button></td>`;
+  $("extraTbl").tBodies[0].appendChild(tr);
+}
+function pkRow(p){
+  const tr=document.createElement("tr");
+  const on=p.on!==false;
+  tr.className="pkr"+(on?"":" pkoff");
+  tr.innerHTML=`<td class="pk1"><label class="chk" style="margin:0"><input class="pon" type="checkbox" ${on?"checked":""}> Ship</label>
+     <label class="chk" style="margin:0"><input class="ps" type="checkbox" ${p.s?"checked":""}> Bike S/N</label></td>
+   <td colspan="6"><input class="pc" value="${esc(p.c)}" placeholder="Contents">
+     <input class="pr" value="${esc(p.r||"")}" placeholder="Own serial / ref for this box (optional, comma per bike)" style="margin-top:3px">
+     <div class="pkdims">`+
+   [["l","L cm"],["w","W cm"],["h","H cm"],["n","Net kg"],["g","Gross kg"]].map(([k,t])=>`<span><small>${t}</small><input class="p${k}" type="number" step="0.1" value="${p[k]}"></span>`).join("")+
+   `</div></td><td><button class="btn sm pdel">×</button></td>`;
+  $("pkTbl").tBodies[0].appendChild(tr);
+}
+function loadPkgs(list){$("pkTbl").tBodies[0].innerHTML="";list.forEach(pkRow)}
+function fillCon(c){
+  $("con_name").value=c.name||"";$("con_attention").value=c.attention||"";$("con_address").value=(c.address||[]).join("\n");
+  $("con_country").value=c.country||"";$("con_cc").value=c.cc||"";$("con_type").value=c.type||"business";
+  $("con_phone").value=c.phone||"";$("con_dhl").value=c.dhl||"";$("con_ids").value=(c.ids||[]).map(x=>x[0]+": "+x[1]).join("\n");
+}
+function refreshConSel(sel){
+  const all=allCon(); const s=$("conSel"); s.innerHTML='<option value="">— new / unsaved —</option>'+
+    Object.keys(all).sort().map(k=>`<option value="${k}">${esc(all[k].name)} (${all[k].cc})</option>`).join("");
+  if(sel!==undefined)s.value=sel;
+}
+function readCon(){
+  return {name:$("con_name").value.trim(),attention:$("con_attention").value.trim(),address:lines($("con_address").value),
+    country:$("con_country").value.trim(),cc:$("con_cc").value.trim().toUpperCase(),type:$("con_type").value,
+    phone:$("con_phone").value.trim(),dhl:$("con_dhl").value.trim(),
+    ids:lines($("con_ids").value).map(l=>{const i=l.indexOf(":");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:["ID",l]})};
+}
+function state(){
+  const S={mode,trans,
+    doc_number:$("doc_number").value.trim(),date:$("date").value,sales_invoice_ref:$("sales_invoice_ref").value.trim(),payment_status:$("payment_status").value,
+    con:readCon(),conKey:$("conSel").value,
+    pickup:{name:$("pk_name").value.trim(),attention:$("pk_attention").value.trim(),address:lines($("pk_address").value),country:$("pk_country").value.trim(),cc:$("pk_cc").value.trim().toUpperCase()},
+    orig_ref:$("orig_ref").value.trim(),orig_mrn:$("orig_mrn").value.trim(),
+    serials:lines($("serials").value),frame_colour:$("frame_colour").value.trim(),condition:$("condition").value.trim(),
+    unit_value:parseFloat($("unit_value").value)||0,currency:$("currency").value,
+    extra:[...$("extraTbl").tBodies[0].rows].map(r=>({d:r.querySelector(".xd").value.trim(),q:parseFloat(r.querySelector(".xq").value)||1,v:parseFloat(r.querySelector(".xv").value)||0})).filter(x=>x.d),
+    incoterm:$("incoterm").value,incoterm_place:$("incoterm_place").value.trim(),duties:$("duties").value,carrier:$("carrier").value.trim(),
+    preset:$("packPreset").value,
+    pk:[...$("pkTbl").tBodies[0].rows].map(r=>({on:r.querySelector(".pon").checked,r:r.querySelector(".pr").value.trim(),c:r.querySelector(".pc").value,s:r.querySelector(".ps").checked,l:+r.querySelector(".pl").value,w:+r.querySelector(".pw").value,h:+r.querySelector(".ph").value,n:+r.querySelector(".pn").value,g:+r.querySelector(".pg").value})),
+    weighed:$("weighed").checked,
+    van:{vehicle:$("v_vehicle").value.trim(),reg:$("v_reg").value.trim(),driver:$("v_driver").value.trim(),route:$("v_route").value.trim(),agent:$("v_agent").value.trim(),broker:$("v_broker").value.trim(),mrn_export:$("v_mrn_export").value.trim(),mrn_import:$("v_mrn_import").value.trim(),gmr:$("v_gmr").value.trim()},
+    inc_letter:$("inc_letter").checked,letter_notes:$("letter_notes").value,sign:$("sign").checked};
+  return S;
+}
+function applyState(S){
+  mode=S.mode||"sale";trans=S.trans||"courier";setSeg("segMode",mode);setSeg("segTrans",trans);
+  const set=(id,v)=>{$(id).value=v??""};
+  set("doc_number",S.doc_number);set("date",S.date||today());set("sales_invoice_ref",S.sales_invoice_ref);
+  $("payment_status").value=S.payment_status||"PAID IN FULL";
+  const all=allCon();
+  if(S.conKey&&all[S.conKey]){refreshConSel(S.conKey);fillCon(all[S.conKey])}
+  else{refreshConSel("");fillCon(S.con||{})}
+  const p=S.pickup||{};set("pk_name",p.name||"Muoverti Limited");set("pk_attention",p.attention);$("pk_address").value=(p.address||[]).join("\n");set("pk_country",p.country);set("pk_cc",p.cc);
+  set("orig_ref",S.orig_ref);set("orig_mrn",S.orig_mrn);
+  $("serials").value=(S.serials||[]).join("\n");set("frame_colour",S.frame_colour);set("condition",S.condition);
+  set("unit_value",S.unit_value);$("currency").value=S.currency||"GBP";
+  $("extraTbl").tBodies[0].innerHTML="";(S.extra||[]).forEach(extraRow);
+  $("incoterm").value=S.incoterm||"DDP";set("incoterm_place",S.incoterm_place);$("duties").value=S.duties||"shipper";set("carrier",S.carrier);
+  $("packPreset").value=S.preset||"cartons";loadPkgs(S.pk&&S.pk.length?S.pk:PRESETS[$("packPreset").value]);
+  $("weighed").checked=!!S.weighed;
+  const v=S.van||{};set("v_vehicle",v.vehicle||"Ford Transit");set("v_reg",v.reg);set("v_driver",v.driver||"Chris Staunton");set("v_route",v.route);
+  set("v_agent",v.agent);set("v_broker",v.broker);set("v_mrn_export",v.mrn_export);set("v_mrn_import",v.mrn_import);set("v_gmr",v.gmr);
+  $("inc_letter").checked=!!S.inc_letter;$("letter_notes").value=S.letter_notes||"";$("sign").checked=!!S.sign;
+  render();
+}
+function defaults(){
+  return {mode:"sale",trans:"courier",doc_number:nextNumber(today()),date:today(),payment_status:"PAID IN FULL",
+    serials:[],condition:"New",currency:"GBP",unit_value:"",extra:[],incoterm:"DDP",duties:"shipper",carrier:"DHL Express",preset:"cartons",inc_letter:true};
+}
+
+/* ===================== derived ===================== */
+function ctx(S){
+  const ret=S.mode==="return";
+  let sender,recv,destCC,destCountry;
+  if(ret){
+    const p=S.pickup;
+    sender={name:p.name,lines:(p.attention?[p.attention]:[]).concat(p.address)};
+    recv={name:CO.legal,lines:CO.address.concat(["EORI: "+CO.eori])};
+    destCC="GB";destCountry="United Kingdom";
+  }else{
+    const c=S.con;
+    sender={name:CO.legal,lines:CO.address.concat(["EORI: "+CO.eori,"VAT: "+CO.vat,"Contact: "+CO.contact,CO.email+" · "+CO.phone])};
+    let l=(c.attention?["Attn: "+c.attention]:[]).concat(c.address).concat(c.ids.map(x=>x[0]+": "+x[1]));
+    if(c.phone)l.push("Tel: "+c.phone);
+    recv={name:c.name,lines:l};destCC=c.cc;destCountry=c.country;
+  }
+  const fc=/^(n\/?a|none|-)$/i.test(S.frame_colour)?"":S.frame_colour;S.frame_colour=fc;
+  const colour=S.frame_colour?` with ${S.frame_colour} frame`:"";
+  const one=S.pk.map(x=>Object.assign({},x,{c:x.c.replace("{colour}",colour)}));
+  const pk=[];const bikes=Math.max(1,S.serials.length);
+  for(let i=0;i<bikes;i++)one.forEach(x=>{if(x.on===false)return;const own=(x.r||"").split(",").map(t=>t.trim()).filter(Boolean);
+    pk.push(Object.assign({},x,{sn:x.s?(S.serials[i]||""):"",ref:own.length?(own[i]||own[own.length-1]):""}))});
+  const qty=S.serials.length;
+  const total=qty*S.unit_value+S.extra.reduce((a,x)=>a+x.q*x.v,0);
+  const gross=pk.reduce((a,x)=>a+x.g,0),net=pk.reduce((a,x)=>a+x.n,0);
+  const regime=EU.has(destCC)?"TCA":CHL.has(destCC)?"UKCH":null;
+  return {S,ret,van:S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,gross,net,regime};
+}
+function checks(k){
+  const S=k.S,E=[],W=[];
+  if(!S.doc_number)E.push("Document number missing");
+  if(!S.date)E.push("Date missing");
+  if(!S.serials.length)E.push("No serial numbers");
+  S.serials.forEach(sn=>{if(!/^\d+$/.test(sn))E.push(`Serial not numeric: ${sn}`);else if(sn.length!==10&&sn.length!==11)W.push(`Serial ${sn} has ${sn.length} digits – check bike label`)});
+  if(new Set(S.serials).size!==S.serials.length)E.push("Duplicate serial numbers");
+  if(!S.unit_value)E.push("Unit value missing");
+  if(!S.incoterm_place)E.push("Incoterm place missing");
+  if(issued.includes(S.doc_number)&&!S._loaded)W.push(`${S.doc_number} already issued – use Next number unless re-printing`);
+  if(S.mode==="sale"&&!S.sales_invoice_ref)E.push("Sale needs the Xero sales invoice number");
+  if(S.mode==="demo"&&S.sales_invoice_ref)W.push("Demo has a sales invoice number – is it really a sale?");
+  if(S.mode==="return"){
+    if(!S.orig_ref&&!S.orig_mrn)E.push("Return needs original export invoice or MRN (RGR evidence)");
+    if(!S.orig_mrn)W.push("No original export MRN – agent will rely on invoice evidence");
+    if(!S.pickup.address.length)E.push("Collection address missing");
+  }else{
+    const c=S.con;
+    if(!c.name)E.push("Consignee name missing");
+    if(!c.cc||c.cc.length!==2)E.push("Consignee ISO country code missing");
+    if(c.cc==="GB")W.push("Consignee is in GB – this isn't an export");
+    if(c.ids.some(x=>x[1].replace(/\s/g,"")===CO.eori))E.push("Consignee ID is MUOV's own EORI – enter the customer's EORI/VAT");
+    if(c.type!=="private"&&!c.ids.length)W.push(`${c.name||"Consignee"}: no EORI / customs ID – ask before booking`);
+    if(c.type==="private"&&EU.has(c.cc)&&S.mode==="sale")W.push("B2C sale into EU: check EPR / mandataire status first");
+    if(c.cc==="FR")W.push("France: mandataire, WEEE and packaging IDUs still open");
+    if(c.cc==="DE")W.push("Germany: WEEE and LUCID packaging registration needed for placing on market");
+  }
+  if(S.incoterm==="DDP"&&S.duties!=="shipper")E.push("DDP needs duties paid by shipper");
+  if(S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
+  if(!k.pk.length)E.push("No boxes selected to ship");
+  k.pk.forEach((x,i)=>{if(x.n>x.g)E.push(`Box ${i+1}: net weight more than gross`);if(!x.c.trim())E.push(`Box ${i+1}: contents missing`)});
+  if(k.pk.length&&!k.pk.some(x=>x.sn)&&S.serials.length)W.push("No box carries the bike serial – tick 'Bike S/N' on the main box");
+  if(k.net>k.gross)E.push("Net weight is more than gross weight");
+  if(!S.weighed)W.push(`Preset weights used (${g(k.gross)} kg gross) – weigh and tick "Weighed"`);
+  if(k.van){
+    if(!S.van.reg)E.push("Van needs a registration");
+    if(!S.van.mrn_export)W.push("Van: no export MRN yet – agent must lodge UK export declaration");
+    if(!S.van.gmr)W.push("Van: no GMR yet – create in GVMS before the port");
+  }
+  if(S.sign&&!sigImg)W.push("Signature ticked but no signature image loaded");
+  return {E,W};
+}
+
+/* ===================== document builders ===================== */
+function hd(title,sub){
+  return `<div class="hd">${logo?`<img class="logo" src="${logo}" alt="MUOV">`:`<div class="wordmark">MUOV</div>`}
+  <div class="co">${CO.brand} / ${CO.legal}</div><div class="gr">${CO.line}</div>
+  <div class="gr">GB EORI: ${CO.eori} &nbsp; VAT No: ${CO.vat} &nbsp; Company No: ${CO.coNo}</div></div>
+  <div class="ttl">${esc(title)}</div>${sub?`<div class="ttlsub">${esc(sub)}</div>`:"<div style='height:2mm'></div>"}`;
+}
+const kv=(pairs)=>pairs.map(([a,b])=>`<p class="kv"><b>${esc(a)}:</b> ${esc(b)}</p>`).join("");
+function partiesT(k,L,R){
+  const f=p=>`<b>${esc(p.name)}</b><br>${p.lines.map(esc).join("<br>")}`;
+  return `<table><tr><th style="width:50%">${L}</th><th>${R}</th></tr><tr><td>${f(k.sender)}</td><td>${f(k.recv)}</td></tr></table>`;
+}
+function sig(k,withDate=true){
+  const S=k.S;
+  return `<div class="sig"><p><b>Authorised Signature:</b> ${S.sign&&sigImg?`<img src="${sigImg}" alt="">`:`<span class="ul"></span>`}
+   ${withDate?`&nbsp;&nbsp;&nbsp;&nbsp;<b>Date:</b> ${fdate(S.date)}`:""}</p>
+   <p>${CO.signName}, ${CO.signTitle} – ${CO.legal}</p></div>`;
+}
+function reason(k){
+  const S=k.S;
+  if(S.mode==="sale")return S.con.type==="private"?"Permanent sale to private individual":"Sale of goods";
+  if(S.mode==="demo")return "Permanent export – demonstration unit supplied free of charge";
+  return "Return of goods to manufacturer – no sale, no change of ownership";
+}
+function invoicePage(k){
+  const S=k.S,cur=S.currency,ret=k.ret;
+  const title=ret?"PROFORMA INVOICE":"COMMERCIAL INVOICE";
+  let h=hd(title,ret?"For customs purposes only • Not a commercial transaction":null);
+  h+=partiesT(k,ret?"CONSIGNOR / EXPORTER":"EXPORTER",(S.mode!=="sale"||S.incoterm==="DDP")?"CONSIGNEE / IMPORTER":"CONSIGNEE");
+  const duty=S.duties==="shipper"?"duties and taxes payable by shipper":"duties and taxes payable by consignee";
+  const p=[["Invoice No.",S.doc_number],["Date",fdate(S.date)],["Currency",cur],["Incoterms",`${S.incoterm} ${S.incoterm_place} (${duty})`],
+    ["Country of Origin",PROD.origin],["Country of Destination",k.destCountry],["Reason for Export",reason(k)]];
+  if(S.mode==="sale"&&S.sales_invoice_ref&&S.sales_invoice_ref!==S.doc_number)p.push(["Sales invoice",S.sales_invoice_ref]);
+  if(ret)p.push(["Original export ref.",`Sale / export invoice ${S.orig_ref||"–"}`+(S.orig_mrn?`  ·  Export MRN ${S.orig_mrn}`:"")]);
+  p.push([k.van?"Delivery Method":"Carrier",S.carrier]);
+  h+=kv(p);
+  const d=[PROD.name];if(S.frame_colour)d.push(S.frame_colour+" frame");if(S.condition)d.push(S.condition);
+  d.push("Serial No. "+S.serials.join(", "));if(ret)d.push(`Packed in ${k.pk.length} packages`);
+  let rows=`<tr><td>1</td><td>${d.map(esc).join("<br>")}</td><td>${PROD.hs}</td><td class="n">${k.qty}</td><td class="n">${money(S.unit_value)}</td><td class="n">${money(k.qty*S.unit_value)}</td></tr>`;
+  S.extra.forEach((x,i)=>rows+=`<tr><td>${i+2}</td><td>${esc(x.d)}</td><td>–</td><td class="n">${g(x.q)}</td><td class="n">${money(x.v)}</td><td class="n">${money(x.q*x.v)}</td></tr>`);
+  const lab=S.mode==="sale"?"TOTAL INVOICE VALUE":"TOTAL VALUE FOR CUSTOMS PURPOSES";
+  h+=`<table><tr><th style="width:7%">Item</th><th>Description</th><th style="width:12%">HS Code</th><th class="n" style="width:6%">Qty</th><th class="n" style="width:14%">Unit Value (${cur})</th><th class="n" style="width:16%">Line Total (${cur})</th></tr>${rows}
+     <tr class="tot"><td></td><td>${lab}</td><td></td><td></td><td></td><td class="n">${cur} ${money(k.total)}</td></tr></table>`;
+  h+=`<p>Total packages: ${k.pk.length} &nbsp;·&nbsp; Total gross weight: ${g(k.gross)} kg</p>`;
+  if(S.mode==="sale"){h+=`<p><b>Status: ${esc(S.payment_status)}</b></p><p class="it">Goods zero-rated for UK VAT as an export.</p>`}
+  else if(S.mode==="demo"){h+=`<p><b>NO COMMERCIAL TRANSACTION – NO PAYMENT DUE. Commercial amount payable: ${cur} 0.00.</b></p><p>Goods supplied free of charge as a demonstration unit. Value stated is for customs purposes only.</p>`}
+  if(ret){
+    h+=`<div class="h2">CUSTOMS DECLARATION – RETURNED GOODS RELIEF (RGR)</div>
+    <p>These goods are of United Kingdom origin, were previously exported from the UK, and are being returned to the manufacturer in an unaltered state. There is no sale and no change of ownership. The consignor and consignee are the same legal entity (${CO.legal}). Returned Goods Relief (RGR) is claimed on import into Great Britain.</p>
+    <p><b>Instructions to import customs agent (GB):</b></p><ul class="b">
+    <li>Declare under CDS Procedure Code 6110 with Additional Procedure Code F05 (relief from import duty and import VAT under RGR).</li>
+    <li>Quote the original UK export declaration MRN in DE 2/1 where available. If not available, original export invoice ${esc(S.orig_ref||"–")} and transport documents are held as alternative evidence of prior export.</li>
+    <li>Import under ${CO.legal}, EORI ${CO.eori}; apply Postponed VAT Accounting (PVA) if RGR is not applied at clearance.</li></ul>`;
+  }else if(k.regime==="TCA"){
+    h+=`<div class="h2">STATEMENT ON ORIGIN (UK–EU Trade and Cooperation Agreement, Annex ORIG-4)</div>
+    <p>The exporter of the products covered by this document (Exporter Reference No. ${CO.eori}) declares that, except where otherwise clearly indicated, these products are of UK preferential origin.</p><p>${CO.town}, ${fdate(S.date)} &nbsp; ${CO.legal}</p>`;
+  }else if(k.regime==="UKCH"){
+    h+=`<div class="h2">STATEMENT ON ORIGIN (UK–Switzerland Trade Agreement)</div>
+    <p>The exporter of the products covered by this document (GB EORI: ${CO.eori}) declares that, except where otherwise clearly indicated, these products are of United Kingdom preferential origin under the UK–Switzerland Trade Agreement.</p><p>${CO.town}, ${fdate(S.date)} &nbsp; ${CO.legal}</p>`;
+  }
+  h+=`<div class="h2">${ret?"DECLARATION":"EXPORTER'S DECLARATION"}</div>`;
+  h+=ret?`<p>I declare that the information given above is true and correct, that the goods described are as stated, and that the values shown are for customs purposes only.</p>`
+        :`<p>The undersigned declares that the information contained in this invoice is true and correct, and that the goods described are of United Kingdom origin unless otherwise clearly indicated.</p>`;
+  return h+sig(k);
+}
+function packingPage(k){
+  const S=k.S;
+  let h=hd("PACKING LIST","Accompanies invoice "+S.doc_number);
+  h+=partiesT(k,k.ret?"CONSIGNOR / EXPORTER":"EXPORTER","CONSIGNEE");
+  h+=kv([["Invoice Ref.",S.doc_number],["Date",fdate(S.date)],["Country of Destination",k.destCountry],["Incoterms",`${S.incoterm} ${S.incoterm_place}`],[k.van?"Delivery Method":"Carrier",S.carrier]]);
+  let rows="";k.pk.forEach((x,i)=>rows+=`<tr><td>${i+1}</td><td>${esc(x.c)}${x.sn?"<br>Serial No. "+esc(x.sn):""}${x.ref?"<br>Ref: "+esc(x.ref):""}</td><td class="n">1</td><td class="n">${g(x.n)}</td><td class="n">${g(x.g)}</td><td>${g(x.l)} × ${g(x.w)} × ${g(x.h)}</td></tr>`);
+  h+=`<table><tr><th style="width:9%">Pkg No.</th><th>Contents</th><th class="n" style="width:6%">Qty</th><th class="n" style="width:12%">Net Wt (kg)</th><th class="n" style="width:13%">Gross Wt (kg)</th><th style="width:20%">Dimensions (L×W×H cm)</th></tr>${rows}
+    <tr class="tot"><td></td><td>TOTAL</td><td class="n">${k.pk.length}</td><td class="n">${g(k.net)}</td><td class="n">${g(k.gross)}</td><td></td></tr></table>`;
+  if(S.pk.every(x=>x.on!==false))h+=`<p>All ${k.pk.length} packages together constitute ${k.qty} complete MUOV Tilt Bike${k.qty>1?"s":""}, Serial No. ${esc(S.serials.join(", "))}.</p>`;
+  else h+=`<p>Part shipment: ${k.pk.length} of ${S.pk.length*Math.max(1,k.qty)} packages for MUOV Tilt Bike Serial No. ${esc(S.serials.join(", "))}.</p>`;
+  const n=[];
+  if(k.van){n.push("Route: "+S.van.route,`Vehicle: ${S.van.vehicle} (Reg ${S.van.reg})`)}
+  else n.push("Commercial invoice and packing list are lodged electronically with the carrier; a printed copy is enclosed with package 1.");
+  if(S.duties==="shipper")n.push("All duties and taxes are payable by the shipper under DDP terms. The consignee is not liable for any import charges.");
+  else if(!k.ret)n.push("Import VAT and any duties are payable by the consignee on arrival.");
+  n.push(`Queries: ${CO.contact}, ${CO.email}, ${CO.phone}`);
+  h+=`<div class="h2">NOTES</div><ul class="b">${n.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return h+sig(k);
+}
+function vanLetterPage(k){
+  const S=k.S,v=S.van;
+  let h=hd("TO WHOM IT MAY CONCERN");
+  h+=kv([["Date",fdate(S.date)],["Ref",S.doc_number]]);
+  h+=`<p style="margin-top:4mm">This letter accompanies the movement of ${k.qty} MUOV Tilt Bike${k.qty>1?"s":""} (indoor smart exercise bicycle, Serial No. ${esc(S.serials.join(", "))}) from the United Kingdom to ${esc(k.destCountry)}.</p>
+  <p>The goods are being transported personally by the undersigned, a director of ${CO.legal}, for direct delivery and installation at the consignee's address: ${esc(S.con.address.join(", "))}. The goods are travelling directly from the exporter's premises in ${CO.town}, UK. No transfer of title occurs at any border.</p>
+  <p>${S.mode==="sale"?"This shipment relates to a commercial sale to the named consignee.":"This is a permanent placement of a demonstration unit. There is no commercial sale; the value declared is for customs purposes only."}</p>`;
+  let r=`<tr><td>Commercial Invoice ${esc(S.doc_number)}</td><td>${S.mode==="sale"?"invoice":"declared"} value ${S.currency} ${money(k.total)}</td></tr><tr><td>Packing List</td><td>${esc(S.doc_number)}</td></tr>`;
+  if(v.mrn_export)r+=`<tr><td>UK Export Declaration</td><td>MRN ${esc(v.mrn_export)}</td></tr>`;
+  if(v.mrn_import)r+=`<tr><td>Import entry / Transit document</td><td>MRN ${esc(v.mrn_import)}</td></tr>`;
+  if(v.gmr)r+=`<tr><td>GVMS Goods Movement Reference</td><td>GMR ${esc(v.gmr)}</td></tr>`;
+  r+=`<tr><td>Vehicle Registration &amp; Insurance</td><td>Reg ${esc(v.reg)}</td></tr>`;
+  h+=`<table><tr><th style="width:50%">Document</th><th>Reference</th></tr>${r}</table>`;
+  h+=`<p>${S.duties==="shipper"?"All import VAT and duties are paid by the exporter.":"The consignee will cooperate with any import formalities, VAT or duties assessed on arrival."}</p>
+  <p>Any queries: ${CO.contact}, ${CO.email}, ${CO.phone}</p>`;
+  return h+sig(k);
+}
+function driverPage(k){
+  const S=k.S,v=S.van;
+  let h=hd("DRIVER / TRANSIT PACK SUMMARY");
+  const p=[["Purpose",`Permanent delivery of ${k.qty} indoor smart exercise bicycle${k.qty>1?"s":""} to named consignee in ${k.destCountry}`],
+    ["Delivery method","Goods carried personally by exporter for delivery and installation"],["Route",v.route],["Driver",v.driver],["Exporter",`${CO.legal}   EORI: ${CO.eori}`]];
+  if(v.agent)p.push(["Customs agent",v.agent]);if(v.broker)p.push(["Destination broker",v.broker]);
+  h+=kv(p);
+  let r=`<tr><td>Commercial Invoice ${esc(S.doc_number)}</td><td>—</td><td class="ckbox">☐</td></tr><tr><td>Packing List</td><td>—</td><td class="ckbox">☐</td></tr>`;
+  if(v.mrn_export)r+=`<tr><td>Export Accompanying Document (EAD)</td><td>MRN: ${esc(v.mrn_export)}</td><td class="ckbox">☐</td></tr>`;
+  if(v.mrn_import)r+=`<tr><td>Import entry / Transit (TAD)</td><td>MRN: ${esc(v.mrn_import)}</td><td class="ckbox">☐</td></tr>`;
+  if(v.gmr)r+=`<tr><td>GVMS Goods Movement Reference</td><td>GMR: ${esc(v.gmr)}</td><td class="ckbox">☐</td></tr>`;
+  r+=`<tr><td>To Whom It May Concern letter</td><td>${esc(S.doc_number)}</td><td class="ckbox">☐</td></tr><tr><td>Vehicle Registration (V5C) &amp; Insurance</td><td>Reg ${esc(v.reg)}</td><td class="ckbox">☐</td></tr>`;
+  h+=`<div class="h2">DOCUMENT CHECKLIST</div><table><tr><th style="width:45%">Document</th><th>Reference</th><th style="width:9%">Tick</th></tr>${r}</table>`;
+  const n=["Carry all documents in the cab."];
+  if(v.gmr)n.push("At UK port: present GMR barcode.");
+  n.push("At destination: hand invoice and packing list to the broker or customs office.");
+  if(S.duties!=="shipper")n.push("Pay import VAT if assessed; keep the import receipt.");
+  n.push("Bring stamped paperwork back for Muoverti records.");
+  h+=`<div class="h2">NOTES FOR DRIVER</div><ul class="b">${n.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return h+sig(k);
+}
+function customerLetterPage(k){
+  const S=k.S,c=S.con;
+  let h=hd("Shipment letter");
+  h+=`<p>${fdate(S.date)}</p><p style="margin-top:3mm">${[c.name].concat(c.attention?["Attn: "+c.attention]:[]).concat(c.address).map(esc).join("<br>")}</p>`;
+  const first=((c.attention||c.name||"").split("/")[0].trim().split(/\s+/)[0])||"Sir or Madam";
+  h+=`<p style="margin-top:4mm">Dear ${esc(first)},</p>`;
+  h+=S.mode==="sale"?`<p>Thank you for your order. This letter accompanies the delivery of your ${PROD.short} under sales invoice ${esc(S.sales_invoice_ref)}.</p>`
+                    :`<p>Thank you for hosting a ${PROD.short} demonstration unit. This letter summarises the delivery.</p>`;
+  const rows=[["Item",PROD.name],["Serial No.",S.serials.join(", ")],["Shipped as",`${k.pk.length} packages, ${g(k.gross)} kg gross`],["Carrier",S.carrier],
+    ["Incoterms",`${S.incoterm} ${S.incoterm_place}`],["Customs documents",`Commercial invoice and packing list ${S.doc_number}`],["Declarations of Conformity",CO.reg]];
+  h+=`<table>${rows.map(r=>`<tr><td style="width:30%"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
+  lines(S.letter_notes).forEach(l=>h+=`<p>${esc(l)}</p>`);
+  h+=`<p style="margin-top:4mm">Kind regards,</p>`;
+  return h+sig(k,false);
+}
+function checklistPage(k,ch){
+  const S=k.S,c=S.con,L=[];
+  const sec=(t,items)=>{if(items.length)L.push(`<div class="h2">${t}</div><ul class="b">${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`)};
+  sec("❌ Must fix",ch.E);sec("⚠️ Check",ch.W);
+  sec("Before sealing",["Serial on bike label matches documents","Weigh and measure each package; update the table","Sign invoice and packing list; 3 printed copies; one set in package 1"]);
+  if(!k.van&&!k.ret){
+    const ids=c.ids.map(x=>x[0]+" "+x[1]).join(", ")||"MISSING – ask consignee";
+    sec("MyDHL+",[`Shipper EORI ${CO.eori}`,`Receiver ID: ${ids}${c.dhl?` (DHL ID type ${c.dhl})`:""}`,"Customs: 'Use my own invoice' – upload this PDF",
+      `Invoice no. ${S.doc_number} · HS ${PROD.hs} · origin GB`,`Export reason: ${S.mode==="sale"?"Commercial / sale":"Permanent, demo unit, no sale (not Gift, not Sample)"}`,
+      `Duties & taxes: ${S.duties==="shipper"?"Shipper (DTP), account "+CO.dhl:"Receiver"}`,"Additional customs documents: none – remove empty row","Tick DHL export declaration service (lodges UK CDS export)"]);
+  }
+  if(k.ret)sec("Return booking (MyDHL+, collection abroad)",["Book on MyDHL+, not the UK parcel site","Tick DHL export declaration service for the origin country",`Importer: ${CO.legal}, EORI ${CO.eori}`,"Upload proforma PDF; ask DHL clearance to apply 6110 / F05"]);
+  if(k.van){
+    const v=S.van,it=["Book customs agent covering Calais/Coquelles (not just Ashford)"];
+    it.push(v.mrn_export?`Export MRN ${v.mrn_export} ✓`:"Agent: UK export declaration → export MRN");
+    it.push(v.mrn_import?`Import/transit MRN ${v.mrn_import} ✓`:"Agent: EU import or T1 transit → MRN (+ ENS)");
+    it.push(v.gmr?`GMR ${v.gmr} ✓`:"Create GMR in GVMS linking MRNs");
+    it.push("Own goods, own van = own-account; no operator licence");
+    sec("Van",it);
+  }
+  if(!k.ret){
+    const it=[k.regime?`Statement on origin printed (${k.regime}) – 0% duty`:"No UK preference statement for this country – check local origin needs"];
+    if(!EU.has(k.destCC)&&!CHL.has(k.destCC))it.push("Ask consignee about local approvals checked at import (radio, electrical)");
+    sec("Origin",it);
+  }
+  if(S.mode==="demo")sec("Demo",["Customs docs must not mention MUOV keeping ownership","Loan / ownership terms: separate agreement with the shop","If it comes back later: Returned Goods Relief (Return mode)","Back within 12 months and want to avoid VAT? Use an ATA Carnet instead"]);
+  sec("After despatch",["Keep proof of export (VAT zero-rating evidence)","Send consignee tracking + PDFs","Click 'Mark as issued' so the number isn't reused"]);
+  return `<div class="ttl" style="margin-top:0">${esc(S.doc_number)} — ${S.mode.toUpperCase()} — ${k.van?"VAN":"COURIER"} — INTERNAL CHECKLIST</div><p class="it">Internal only – do not send.</p>`+L.join("");
+}
+
+/* ===================== render ===================== */
+let docOn=LS.get("docOn",{checklist:false});
+function render(){
+  document.querySelectorAll(".sale-only").forEach(e=>e.classList.toggle("hide",mode!=="sale"));
+  document.querySelectorAll(".return-only").forEach(e=>e.classList.toggle("hide",mode!=="return"));
+  document.querySelectorAll(".not-return").forEach(e=>e.classList.toggle("hide",mode==="return"));
+  document.querySelectorAll(".van-only").forEach(e=>e.classList.toggle("hide",trans!=="van"));
+  document.querySelectorAll(".courier-only").forEach(e=>e.classList.toggle("hide",trans!=="courier"||mode==="return"));
+  const S=state(),k=ctx(S),ch=checks(k);
+  const docs=[];
+  if(k.van&&!k.ret)docs.push(["letter","To Whom It May Concern",vanLetterPage]);
+  docs.push(["invoice",k.ret?"Proforma invoice":"Commercial invoice",invoicePage]);
+  docs.push(["packing","Packing list",packingPage]);
+  if(k.van&&!k.ret)docs.push(["driver","Driver pack",driverPage]);
+  if(!k.van&&!k.ret&&S.inc_letter)docs.push(["cust","Customer letter",customerLetterPage]);
+  docs.push(["checklist","Checklist (internal)",x=>checklistPage(x,ch)]);
+  $("docToggles").innerHTML=docs.map(d=>`<label class="chk"><input type="checkbox" data-doc="${d[0]}" ${docOn[d[0]]!==false?"checked":""}> ${d[1]}</label>`).join("");
+  $("pages").innerHTML=docs.map(d=>`<section class="page ${docOn[d[0]]===false?"off":""}"><span class="tag">${d[1]}</span>${d[2](k)}</section>`).join("");
+  $("msgs").innerHTML=ch.E.map(e=>`<div class="msg e">❌ ${esc(e)}</div>`).join("")+ch.W.map(w=>`<div class="msg w">⚠️ ${esc(w)}</div>`).join("")+
+    (!ch.E.length&&!ch.W.length?`<div class="msg o">✓ No issues found</div>`:"");
+  $("issuedInfo").textContent=issued.includes(S.doc_number)?"✓ issued":"";
+  LS.set("draft",S);
+}
+
+/* ===================== events ===================== */
+function bind(){
+  ["segMode","segTrans"].forEach(id=>$(id).addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(id==="segMode"){mode=b.dataset.v;if(mode==="return"){$("incoterm").value="DAP";$("duties").value="receiver";$("incoterm_place").value="West Drayton";$("condition").value="Unaltered since export"}
+      else if(mode==="demo"){$("condition").value=$("condition").value||"Demonstration unit";if(!$("unit_value").value)$("unit_value").value=2500}}
+    else{trans=b.dataset.v;$("packPreset").value=trans==="van"?"skid":"cartons";loadPkgs(PRESETS[$("packPreset").value]);
+      if(trans==="van"){$("incoterm").value="DAP";$("duties").value="receiver";$("carrier").value="Personal delivery and installation by seller"}
+      else{$("carrier").value="DHL Express"}}
+    setSeg(id,b.dataset.v);render();
+  }));
+  $("side").addEventListener("input",e=>{if(e.target.type!=="file")render()});
+  $("side").addEventListener("change",e=>{if(e.target.type!=="file")render()});
+  $("incoterm").addEventListener("change",()=>{const v=$("incoterm").value;$("duties").value=v==="DDP"?"shipper":"receiver";render()});
+  $("conSel").addEventListener("change",()=>{const c=allCon()[$("conSel").value];if(c){fillCon(c);if(!$("incoterm_place").value)$("incoterm_place").value=(c.address.slice(-2,-1)[0]||"").replace(/^\d+\s*/,"")}render()});
+  $("conSave").onclick=()=>{const c=readCon();if(!c.name){alert("Consignee name needed");return}
+    const key=$("conSel").value&&!BUILTIN_CON[$("conSel").value]?$("conSel").value:c.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    userCon[key]=c;LS.set("consignees",userCon);refreshConSel(key);render()};
+  $("conNew").onclick=()=>{refreshConSel("");fillCon({type:"business"});render()};
+  $("conDel").onclick=()=>{const k=$("conSel").value;if(!k)return;if(BUILTIN_CON[k]){alert("Built-in consignee – can't delete");return}
+    if(confirm("Delete "+userCon[k].name+"?")){delete userCon[k];LS.set("consignees",userCon);refreshConSel("");render()}};
+  $("addExtra").onclick=()=>{extraRow();render()};
+  $("extraTbl").addEventListener("click",e=>{if(e.target.classList.contains("xdel")){e.target.closest("tr").remove();render()}});
+  $("addPk").onclick=()=>{pkRow({c:"",s:false,l:0,w:0,h:0,n:0,g:0});render()};
+  $("pkTbl").addEventListener("change",e=>{if(e.target.classList.contains("pon"))e.target.closest("tr").classList.toggle("pkoff",!e.target.checked)});
+  $("pkTbl").addEventListener("click",e=>{if(e.target.classList.contains("pdel")){e.target.closest("tr").remove();render()}});
+  $("loadPreset").onclick=()=>{loadPkgs(PRESETS[$("packPreset").value]);$("weighed").checked=false;render()};
+  $("nextNo").onclick=()=>{$("doc_number").value=mode==="return"?"PF-"+(lines($("serials").value)[0]||nextNumber($("date").value).slice(4)):nextNumber($("date").value);render()};
+  $("markIssued").onclick=()=>{const n=$("doc_number").value.trim();if(n&&!issued.includes(n)){issued.push(n);LS.set("issued",issued)}render()};
+  $("docToggles").addEventListener("change",e=>{const d=e.target.dataset.doc;if(d){docOn[d]=e.target.checked;LS.set("docOn",docOn);render()}});
+  $("printBtn").onclick=()=>{const S=state();const prev=document.title;document.title=`${S.doc_number}_Export_Pack`;window.print();setTimeout(()=>document.title=prev,500)};
+  const img=(inp,prev,key,set)=>{$(inp).addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{set(r.result);LS.set(key,r.result);$(prev).src=r.result;$(prev).classList.remove("hide");render()};r.readAsDataURL(f)})};
+  img("logoFile","logoPrev","logo",v=>logo=v);img("sigFile","sigPrev","sig",v=>sigImg=v);
+  if(logo){$("logoPrev").src=logo;$("logoPrev").classList.remove("hide")}
+  if(sigImg){$("sigPrev").src=sigImg;$("sigPrev").classList.remove("hide")}
+  $("saveJson").onclick=()=>{const S=state();const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(S.doc_number||"shipment")+".json";a.click()};
+  $("loadJson").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{applyState(JSON.parse(r.result))}catch(err){alert("Not a valid shipment file")}};r.readAsText(f);e.target.value=""});
+  $("resetBtn").onclick=()=>{if(confirm("Clear the form?"))applyState(defaults())};
+  $("exSel").innerHTML+=Object.keys(EXAMPLES).map(k=>`<option>${esc(k)}</option>`).join("");
+  $("exSel").addEventListener("change",()=>{const x=EXAMPLES[$("exSel").value];if(x)applyState(JSON.parse(JSON.stringify(x)));$("exSel").value=""});
+}
+bind();
+refreshConSel("");
+applyState(LS.get("draft",null)||defaults());
+</script>
+</body>
+</html>
