@@ -85,7 +85,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v5.1 · 1 Dec 2026</small></h1>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v5.2 · 2 Dec 2026</small></h1>
   <div class="sub">TB002 sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
@@ -146,6 +146,8 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
     <div class="row"><div><label>Customs route</label><select id="t_route_type"><option value="none">No carnet</option><option value="carnet">ATA Carnet</option></select></div>
       <div><label>UK export declaration ref (if made)</label><input id="t_expref"></div></div>
     <div id="carnetRow"><label>ATA Carnet no.</label><input id="t_carnet"></div>
+    <label class="chk"><input type="checkbox" id="t_ta"> Print: request temporary admission (duty/tax relief) at destination</label>
+    <label class="chk"><input type="checkbox" id="t_rgr"> Print: Returned Goods Relief will be claimed on return to UK</label>
   </fieldset>
 
   <fieldset class="return-only">
@@ -186,7 +188,9 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
   </fieldset>
 
   <fieldset>
-    <legend>Packages (per bike)</legend>
+    <legend>Packages</legend>
+    <label>How these rows are used</label>
+    <select id="pkMode"><option value="per">Repeat these boxes for every bike</option><option value="once">List each box once (one row = one package)</option></select>
     <div class="row">
       <div><label>Preset</label><select id="packPreset"><option value="cartons">3 cartons (courier)</option><option value="skid">Skid + accessory box (van)</option></select></div>
       <div style="display:flex;align-items:flex-end"><button class="btn sm" id="loadPreset">Load preset</button></div>
@@ -356,11 +360,11 @@ function state(){
     incoterm:$("incoterm").value,incoterm_place:$("incoterm_place").value.trim(),duties:$("duties").value,carrier:$("carrier").value.trim(),
     preset:$("packPreset").value,
     pk:[...$("pkTbl").tBodies[0].rows].map(r=>({on:r.querySelector(".pon").checked,r:r.querySelector(".pr").value.trim(),c:r.querySelector(".pc").value,s:r.querySelector(".ps").checked,l:+r.querySelector(".pl").value,w:+r.querySelector(".pw").value,h:+r.querySelector(".ph").value,n:+r.querySelector(".pn").value,g:+r.querySelector(".pg").value})),
-    weighed:$("weighed").checked,
+    weighed:$("weighed").checked,pkMode:$("pkMode").value,
     van:{vehicle:$("v_vehicle").value.trim(),reg:$("v_reg").value.trim(),driver:$("v_driver").value.trim(),route:$("v_route").value.trim(),agent:$("v_agent").value.trim(),broker:$("v_broker").value.trim(),mrn_export:$("v_mrn_export").value.trim(),mrn_import:$("v_mrn_import").value.trim(),gmr:$("v_gmr").value.trim()},
     test:{traveller:$("t_traveller").value.trim(),role:$("t_role").value.trim(),method:$("t_method").value,route:$("t_route").value.trim(),purpose:$("t_purpose").value.trim(),
       venue:$("t_venue").value.trim(),address:lines($("t_address").value),country:$("t_country").value.trim(),cc:$("t_cc").value.trim().toUpperCase(),
-      out:$("t_out").value,back:$("t_back").value,rtype:$("t_route_type").value,carnet:$("t_route_type").value==="carnet"?$("t_carnet").value.trim():"",expref:$("t_expref").value.trim()},
+      out:$("t_out").value,back:$("t_back").value,rtype:$("t_route_type").value,carnet:$("t_route_type").value==="carnet"?$("t_carnet").value.trim():"",expref:$("t_expref").value.trim(),ta:$("t_ta").checked,rgr:$("t_rgr").checked},
     inc_letter:$("inc_letter").checked,letter_notes:$("letter_notes").value,sign:$("sign").checked};
   return S;
 }
@@ -379,14 +383,14 @@ function applyState(S){
   $("extraTbl").tBodies[0].innerHTML="";(S.extra||[]).forEach(extraRow);
   $("incoterm").value=S.incoterm||"DDP";set("incoterm_place",S.incoterm_place);$("duties").value=S.duties||"shipper";set("carrier",S.carrier);
   $("packPreset").value=S.preset||"cartons";loadPkgs(S.pk&&S.pk.length?S.pk:PRESETS[$("packPreset").value]);
-  $("weighed").checked=!!S.weighed;
+  $("weighed").checked=!!S.weighed;$("pkMode").value=S.pkMode||"per";
   const v=S.van||{};set("v_vehicle",v.vehicle||"Ford Transit");set("v_reg",v.reg);set("v_driver",v.driver||"Chris Staunton");set("v_route",v.route);
   set("v_agent",v.agent);set("v_broker",v.broker);set("v_mrn_export",v.mrn_export);set("v_mrn_import",v.mrn_import);set("v_gmr",v.gmr);
   $("inc_letter").checked=!!S.inc_letter;$("letter_notes").value=S.letter_notes||"";$("sign").checked=!!S.sign;
   const t=S.test||{};set("t_traveller",t.traveller||"Chris Staunton");set("t_role",t.role||"Director, Muoverti Limited");
   if(t.method)$("t_method").value=t.method;set("t_route",t.route);set("t_purpose",t.purpose||"Product testing and evaluation");
   set("t_venue",t.venue);$("t_address").value=(t.address||[]).join("\n");set("t_country",t.country);set("t_cc",t.cc);
-  set("t_out",t.out);set("t_back",t.back);$("t_route_type").value=t.rtype||(t.carnet?"carnet":"none");set("t_carnet",t.carnet);set("t_expref",t.expref);
+  set("t_out",t.out);set("t_back",t.back);$("t_route_type").value=t.rtype||(t.carnet?"carnet":"none");set("t_carnet",t.carnet);$("t_ta").checked=!!t.ta;$("t_rgr").checked=!!t.rgr;set("t_expref",t.expref);
   render();
 }
 function defaults(){
@@ -418,14 +422,16 @@ function ctx(S){
   const fc=/^(n\/?a|none|-)$/i.test(S.frame_colour)?"":S.frame_colour;S.frame_colour=fc;
   const colour=S.frame_colour?` with ${S.frame_colour} frame`:"";
   const one=S.pk.map(x=>Object.assign({},x,{c:x.c.replace("{colour}",colour)}));
-  const pk=[];const bikes=Math.max(1,S.serials.length);
-  for(let i=0;i<bikes;i++)one.forEach(x=>{if(x.on===false)return;const own=(x.r||"").split(",").map(t=>t.trim()).filter(Boolean);
+  const pk=[];const bikes=S.pkMode==="once"?1:Math.max(1,S.serials.length);let snIdx=0;
+  for(let i=0;i<bikes;i++)one.forEach(x=>{if(x.on===false)return;
+    if(S.pkMode==="once"){pk.push(Object.assign({},x,{sn:x.s?(S.serials[snIdx++]||""):"",ref:(x.r||"").trim()}));return;}const own=(x.r||"").split(",").map(t=>t.trim()).filter(Boolean);
     pk.push(Object.assign({},x,{sn:x.s?(S.serials[i]||""):"",ref:own.length?(own[i]||own[own.length-1]):""}))});
   const qty=S.serials.length;
+  const expected=S.pk.filter(x=>x.c.trim()).length*(S.pkMode==="once"?1:Math.max(1,qty));
   const total=qty*S.unit_value+S.extra.reduce((a,x)=>a+x.q*x.v,0);
   const gross=pk.reduce((a,x)=>a+x.g,0),net=pk.reduce((a,x)=>a+x.n,0);
   const regime=EU.has(destCC)?"TCA":CHL.has(destCC)?"UKCH":null;
-  return {S,ret,test,van:!test&&S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,gross,net,regime};
+  return {S,ret,test,van:!test&&S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,expected,gross,net,regime};
 }
 function checks(k){
   const S=k.S,E=[],W=[];
@@ -468,6 +474,8 @@ function checks(k){
   if(S.mode!=="test"&&S.incoterm==="DDP"&&S.duties!=="shipper")E.push("DDP needs duties paid by shipper");
   if(S.mode!=="test"&&S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
   if(!k.pk.length)E.push("No boxes selected to ship");
+  if(S.pkMode!=="once"&&S.serials.length>1&&S.pk.some(x=>x.on!==false&&S.serials.includes((x.r||"").trim())))
+    W.push("Rows look like one per bike, but they're being repeated per bike – set Packages to 'List each box once'");
   k.pk.forEach((x,i)=>{if(x.n>x.g)E.push(`Box ${i+1}: net weight more than gross`);if(!x.c.trim())E.push(`Box ${i+1}: contents missing`)});
   if(k.pk.length&&!k.pk.some(x=>x.sn)&&S.serials.length)W.push("No box carries the bike serial – tick 'Bike S/N' on the main box");
   if(k.net>k.gross)E.push("Net weight is more than gross weight");
@@ -537,9 +545,9 @@ function invoicePage(k){
   if(test){
     h+=`<div class="h2">TEMPORARY EXPORT – STATEMENT</div>
     <p>These goods are of United Kingdom origin and are owned by ${CO.legal}. They are being taken out of the UK temporarily by ${esc(t.traveller)} as professional test equipment for ${esc((t.purpose||"testing").toLowerCase())}. They will stay in the traveller's possession and control, will not be sold, hired or given away, and will be returned to the United Kingdom in the same state by ${fdate(t.back)}.</p>
-    <ul class="b"><li>At destination: temporary admission with relief from import duty and taxes is requested.</li>
-    <li>On return to Great Britain: Returned Goods Relief is claimed, quoting this document${t.expref?" and UK export declaration "+esc(t.expref):""}.</li>
-    ${t.carnet?`<li>These goods are also covered by ATA Carnet no. ${esc(t.carnet)}.</li>`:""}</ul>`;
+    ${(t.ta||t.rgr||t.carnet)?`<ul class="b">${t.ta?`<li>At destination: temporary admission with relief from import duty and taxes is requested.</li>`:""}
+    ${t.rgr?`<li>On return to Great Britain: Returned Goods Relief is claimed, quoting this document${t.expref?" and UK export declaration "+esc(t.expref):""}.</li>`:""}
+    ${t.carnet?`<li>These goods are also covered by ATA Carnet no. ${esc(t.carnet)}.</li>`:""}</ul>`:""}`;
   }else if(ret){
     h+=`<div class="h2">CUSTOMS DECLARATION – RETURNED GOODS RELIEF (RGR)</div>
     <p>These goods are of United Kingdom origin, were previously exported from the UK, and are being returned to the manufacturer in an unaltered state. There is no sale and no change of ownership. The consignor and consignee are the same legal entity (${CO.legal}). Returned Goods Relief (RGR) is claimed on import into Great Britain.</p>
@@ -563,12 +571,13 @@ function packingPage(k){
   const S=k.S;
   let h=hd("PACKING LIST","Accompanies invoice "+S.doc_number);
   h+=partiesT(k,k.ret?"CONSIGNOR / EXPORTER":"EXPORTER","CONSIGNEE");
-  h+=kv([["Invoice Ref.",S.doc_number],["Date",fdate(S.date)],["Country of Destination",k.destCountry],["Incoterms",`${S.incoterm} ${S.incoterm_place}`],[k.van?"Delivery Method":"Carrier",S.carrier]]);
+  h+=kv(k.test?[["Invoice Ref.",S.doc_number],["Date",fdate(S.date)],["Country of Destination",k.destCountry],["Carried by",`${S.test.traveller} (${S.test.method})`]]
+    :[["Invoice Ref.",S.doc_number],["Date",fdate(S.date)],["Country of Destination",k.destCountry],["Incoterms",`${S.incoterm} ${S.incoterm_place}`],[k.van?"Delivery Method":"Carrier",S.carrier]]);
   let rows="";k.pk.forEach((x,i)=>rows+=`<tr><td>${i+1}</td><td>${esc(x.c)}${x.sn?"<br>Serial No. "+esc(x.sn):""}${x.ref?"<br>Ref: "+esc(x.ref):""}</td><td class="n">1</td><td class="n">${g(x.n)}</td><td class="n">${g(x.g)}</td><td>${g(x.l)} × ${g(x.w)} × ${g(x.h)}</td></tr>`);
   h+=`<table><tr><th style="width:9%">Pkg No.</th><th>Contents</th><th class="n" style="width:6%">Qty</th><th class="n" style="width:12%">Net Wt (kg)</th><th class="n" style="width:13%">Gross Wt (kg)</th><th style="width:20%">Dimensions (L×W×H cm)</th></tr>${rows}
     <tr class="tot"><td></td><td>TOTAL</td><td class="n">${k.pk.length}</td><td class="n">${g(k.net)}</td><td class="n">${g(k.gross)}</td><td></td></tr></table>`;
-  if(S.pk.every(x=>x.on!==false))h+=`<p>All ${k.pk.length} packages together constitute ${k.qty} complete MUOV Tilt Bike${k.qty>1?"s":""}, Serial No. ${esc(S.serials.join(", "))}.</p>`;
-  else h+=`<p>Part shipment: ${k.pk.length} of ${S.pk.length*Math.max(1,k.qty)} packages for MUOV Tilt Bike Serial No. ${esc(S.serials.join(", "))}.</p>`;
+  if(k.pk.length>=k.expected)h+=`<p>All ${k.pk.length} packages together constitute ${k.qty} complete MUOV Tilt Bike${k.qty>1?"s":""}, Serial No. ${esc(S.serials.join(", "))}.</p>`;
+  else h+=`<p>Part shipment: ${k.pk.length} of ${k.expected} packages for MUOV Tilt Bike Serial No. ${esc(S.serials.join(", "))}.</p>`;
   const n=[];
   if(k.test){n.push(`Goods carried by ${S.test.traveller} (${S.test.method}) and kept in their possession throughout.`);
     if(S.test.route)n.push("Route: "+S.test.route);n.push(`Returning to the UK by ${fdate(S.test.back)}.`);}
@@ -644,7 +653,8 @@ function travellerLetterPage(k){
     .concat(t.carnet?[["ATA Carnet no.",t.carnet]]:[]).concat(t.expref?[["UK export declaration",t.expref]]:[])
     .map(r=>`<tr><td style="width:30%"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table>
   <p>The goods are the property of ${CO.legal} and are being used as professional test equipment. They will not be sold, hired, lent or given away while abroad. There is no transfer of ownership. They will stay with the traveller and be brought back to the United Kingdom unaltered.</p>
-  <p>We ask that the goods be admitted temporarily with relief from import duty and taxes. On their return to Great Britain, ${CO.legal} will claim Returned Goods Relief.</p>
+  ${t.ta?`<p>We ask that the goods be admitted temporarily with relief from import duty and taxes.</p>`:""}
+  ${t.rgr?`<p>On their return to Great Britain, ${CO.legal} will claim Returned Goods Relief.</p>`:""}
   <p>The commercial invoice and packing list ${esc(S.doc_number)} are attached. Any queries: ${CO.contact}, ${CO.email}, ${CO.phone}</p>`;
   return h+sig(k);
 }
