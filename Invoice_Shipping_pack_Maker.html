@@ -85,13 +85,13 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v3 · 26 Nov 2026</small></h1>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v5.1 · 1 Dec 2026</small></h1>
   <div class="sub">TB002 sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
     <legend>Shipment type</legend>
-    <div class="seg" id="segMode"><button data-v="sale">Sale</button><button data-v="demo">Demo</button><button data-v="return">Return to UK</button></div>
-    <div class="seg" id="segTrans"><button data-v="courier">Courier (DHL)</button><button data-v="van">Van – own delivery</button></div>
+    <div class="seg" id="segMode"><button data-v="sale">Sale</button><button data-v="demo">Demo</button><button data-v="return">Return to UK</button><button data-v="test">Test – travels with me</button></div>
+    <div class="seg not-test" id="segTrans"><button data-v="courier">Courier (DHL)</button><button data-v="van">Van – own delivery</button></div>
   </fieldset>
 
   <fieldset>
@@ -107,7 +107,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
     <div style="margin-top:6px"><button class="btn sm" id="nextNo">Next number</button> <button class="btn sm" id="markIssued">Mark as issued</button> <span id="issuedInfo" class="sub"></span></div>
   </fieldset>
 
-  <fieldset class="not-return">
+  <fieldset class="not-return not-test">
     <legend>Consignee</legend>
     <div class="row">
       <div><label>Saved consignees</label><select id="conSel"></select></div>
@@ -126,6 +126,26 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
       <div><label>DHL ID type (optional)</label><input id="con_dhl" placeholder="e.g. IEC"></div>
     </div>
     <label>Customs / tax IDs (one per line, "EORI: DE…")</label><textarea id="con_ids" rows="2"></textarea>
+  </fieldset>
+
+  <fieldset class="test-only">
+    <legend>Test trip – goods travel with the person</legend>
+    <div class="row">
+      <div><label>Traveller (carries the bikes)</label><input id="t_traveller" value="Chris Staunton"></div>
+      <div><label>Traveller's role</label><input id="t_role" value="Director, Muoverti Limited"></div>
+    </div>
+    <div class="row">
+      <div><label>How they travel</label><select id="t_method"><option>Flight – checked / oversize baggage</option><option>Train – Eurostar / LeShuttle</option><option>Own vehicle – car or van</option><option>Ferry – foot or vehicle passenger</option></select></div>
+      <div><label>Route / countries</label><input id="t_route" placeholder="e.g. UK → Netherlands → UK"></div>
+    </div>
+    <label>Purpose</label><input id="t_purpose" value="Product testing and evaluation">
+    <label>Test location / venue</label><input id="t_venue">
+    <label>Address (one line per row)</label><textarea id="t_address" rows="3"></textarea>
+    <div class="row"><div><label>Country</label><input id="t_country"></div><div><label>ISO code</label><input id="t_cc" maxlength="2" style="text-transform:uppercase"></div></div>
+    <div class="row"><div><label>Leave UK</label><input id="t_out" type="date"></div><div><label>Back in UK by</label><input id="t_back" type="date"></div></div>
+    <div class="row"><div><label>Customs route</label><select id="t_route_type"><option value="none">No carnet</option><option value="carnet">ATA Carnet</option></select></div>
+      <div><label>UK export declaration ref (if made)</label><input id="t_expref"></div></div>
+    <div id="carnetRow"><label>ATA Carnet no.</label><input id="t_carnet"></div>
   </fieldset>
 
   <fieldset class="return-only">
@@ -186,7 +206,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
     <div class="sub" style="margin-top:4px">Blank MRN/GMR rows don't print. They stay on the checklist.</div>
   </fieldset>
 
-  <fieldset class="courier-only not-return">
+  <fieldset class="courier-only not-return not-test">
     <legend>Customer letter</legend>
     <label class="chk"><input type="checkbox" id="inc_letter"> Include customer letter</label>
     <label>Extra paragraphs (one per line)</label><textarea id="letter_notes" rows="2"></textarea>
@@ -194,7 +214,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 
   <fieldset>
     <legend>Logo &amp; signature</legend>
-    <label>Logo image</label><input type="file" id="logoFile" accept="image/*"><img id="logoPrev" class="imgprev hide" alt="">
+    <label>Logo image (MUOV logo built in – only change if needed)</label><input type="file" id="logoFile" accept="image/*"><img id="logoPrev" class="imgprev hide" alt=""> <button class="btn sm" id="logoReset" type="button">Use MUOV logo</button>
     <label>Signature image</label><input type="file" id="sigFile" accept="image/*"><img id="sigPrev" class="imgprev hide" alt="">
     <label class="chk"><input type="checkbox" id="sign"> Put signature image on documents</label>
     <div class="sub">Images are kept in this browser only.</div>
@@ -267,7 +287,8 @@ const LS = {
 };
 let userCon = LS.get("consignees",{});
 let issued = LS.get("issued",[]);
-let logo = LS.get("logo",null), sigImg = LS.get("sig",null);
+const DEFAULT_LOGO="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDAwIDI1MCI+PHBhdGggZD0iTTI3NSwyNVYxMjVjMCw1NS4yMyw0NC43NywxMDAsMTAwLDEwMGgwYzU1LjIzLDAsMTAwLTQ0Ljc3LDEwMC0xMDBWMjVoLTIwMFoiLz48cGF0aCBkPSJNNzI1LDEyNWgwYzAsNTUuMjMtNDQuNzcsMTAwLTEwMCwxMDBoMGMtNTUuMjMsMC0xMDAtNDQuNzctMTAwLTEwMGgwYzAtNTUuMjMsNDQuNzctMTAwLDEwMC0xMDBoMGM1NS4yMywwLDEwMCw0NC43NywxMDAsMTAwWiIvPjxwYXRoIGQ9Ik03NTAsMjVsMTAwLDIwMGgwTDk1MCwyNWgtMjAwWiIvPjxwb2x5Z29uIHBvaW50cz0iMTI1IDEyNSAyNSAyNSAyNSAyMjUgMjI1IDIyNSAyMjUgMjUgMTI1IDEyNSIvPjxwYXRoIGQ9Ik0xMTEzLjU4LDczLjk3aDEzLjU2djM5Ljg0aC0xMC40NHYtMjIuMmwtOS4xOCwxOS41aC05bC05LjI0LTE5LjV2MjIuMmgtMTAuMzh2LTM5Ljg0aDEzLjU2bDEwLjU2LDIyLjUsMTAuNTYtMjIuNVoiLz48cGF0aCBkPSJNMTEzNC4xLDk0LjU1di0yMC41OGgxMS4yOHYyMS40MmMwLDcuMTQsMi44Miw5LjYsOC40LDkuNnM4LjQ2LTIuNDYsOC40Ni05LjZ2LTIxLjQyaDExLjIydjIwLjU4YzAsMTMuNjItNi4xOCwyMC4wNC0xOS42OCwyMC4xLTEzLjQ0LC4wNi0xOS42OC02LjQ4LTE5LjY4LTIwLjFaIi8+PHBhdGggZD0iTTExNzkuMSw5NS41N3YtMy40MmMwLTEyLjU0LDYuNDItMTguOSwyMC4yOC0xOC45NiwxMy45Mi0uMDYsMjAuMjgsNi40MiwyMC4yOCwxOC45NnYzLjQyYzAsMTIuNi02LjM2LDE5LjAyLTIwLjI4LDE5LjAyLTEzLjg2LC4wNi0yMC4yOC02LjQyLTIwLjI4LTE5LjAyWm0yOS4zNC0uNDJ2LTIuNjRjMC03LjA4LTMtOS42Ni05LjA2LTkuNjZzLTksMi41OC05LDkuNjZ2Mi42NGMwLDcuMTQsMyw5Ljc4LDksOS43OHM5LjA2LTIuNjQsOS4wNi05Ljc4WiIvPjxwYXRoIGQ9Ik0xMjUwLjE0LDczLjk3aDEwLjk4bC0xNS42LDM5Ljk2aC05LjY2bC0xNS42LTM5Ljk2aDEwLjk4bDkuNDgsMjYuMSw5LjQyLTI2LjFaIi8+PHBhdGggZD0iTTEzMDQuMDgsOTcuMTN2NC45MmMwLDcuOTItNC4yLDEyLjM2LTExLjIyLDEyLjM2LTUuMjIsMC04LjQ2LTIuNTgtMTAuMDItNi4yNHY1LjY0aC00LjJ2LTQwLjMyaDUuMDR2MTYuMDJjMS43NC0yLjg4LDQuNjgtNC43NCw5LjE4LTQuNzQsNy4wMiwwLDExLjIyLDQuNSwxMS4yMiwxMi4zNlptLTUuMSwuMjRjMC01LjctMy4xOC04LjUyLTcuNjItOC41Mi00Ljg2LDAtNy42OCwzLjM2LTcuNjgsOC4xdjUuMjhjMCw0LjY4LDIuODIsOC4xLDcuNjgsOC4xLDQuNDQsMCw3LjYyLTIuODIsNy42Mi04LjUydi00LjQ0WiIvPjxwYXRoIGQ9Ik0xMzI4Ljg2LDg1LjQzaDUuNThsLTE2LjgsMzguNThoLTQuOThsNC40NC0xMC4xNC0xMS45NC0yOC40NGg1LjUybDguOTQsMjIuNjIsOS4yNC0yMi42MloiLz48cGF0aCBkPSJNMTExOC4xNCwxMzQuMTVoNi43OHYzOS42NmgtNS4xNnYtMzEuNjJsLTE0Ljc2LDI4LjQ0aC00LjU2bC0xNS4xMi0yOC41NnYzMS43NGgtNS4xNnYtMzkuNjZoNi43OGwxNS43MiwyOS41OCwxNS40OC0yOS41OFoiLz48cGF0aCBkPSJNMTE1My42LDE0NS40M2g1LjA0djI4LjM4aC00LjQ0di01LjU4Yy0xLjU2LDMuNzItNC44LDYuMTgtOS45Niw2LjE4LTYuNzIsMC0xMC4yNi0zLjktMTAuMjYtMTAuOHYtMTguMThoNS4wNHYxNy4zNGMwLDQuODYsMi40LDcuNjIsNy4wMiw3LjYyLDQuODYsMCw3LjU2LTMuNDIsNy41Ni03Ljk4di0xNi45OFoiLz48cGF0aCBkPSJNMTE2Ni4yLDE2MS45M3YtNC42MmMwLTcuMzIsNC4zMi0xMi40OCwxMy4yLTEyLjQ4LDguOTQtLjA2LDEzLjIsNS4xNiwxMy4yLDEyLjQ4djQuNjJjMCw3LjM4LTQuMjYsMTIuNDgtMTMuMiwxMi40OHMtMTMuMi01LjEtMTMuMi0xMi40OFptMjEuMywuM3YtNS4xNmMwLTQuOC0yLjc2LTguMTYtOC4xLTguMTZzLTguMDQsMy4zNi04LjA0LDguMTZ2NS4xNmMwLDQuNzQsMi43Niw4LjEsOC4wNCw4LjFzOC4xLTMuMzYsOC4xLTguMVoiLz48cGF0aCBkPSJNMTIxNy45OCwxNDUuNDNoNS41MmwtMTIuMywyOC4zOGgtNS4wNGwtMTEuOTQtMjguMzhoNS41Mmw4Ljk0LDIyLjgsOS4zLTIyLjhaIi8+PHBhdGggZD0iTTEyNTAuMjYsMTYwLjk3aC0yMC4wNHYxLjYyYzAsNC4zMiwyLjUyLDcuNzQsNy42Miw3Ljc0czcuNDQtMi43Niw3LjQ0LTZ2LS4yNGg0Ljg2di4yNGMwLDYtNC41NiwxMC4wOC0xMi4zNiwxMC4wOC04LjQsMC0xMi43Mi00Ljk4LTEyLjcyLTEyLjA2di01LjU4YzAtNi45Niw0LjMyLTEyLDEyLjcyLTEyczEyLjQ4LDUuMDQsMTIuNDgsMTJ2NC4yWm0tMjAuMDQtNC42MnYxLjVoMTUuMDZ2LTEuNWMwLTQuMi0yLjQ2LTcuNDQtNy41LTcuNDRzLTcuNTYsMy4yNC03LjU2LDcuNDRaIi8+PHBhdGggZD0iTTEyNjIuMDIsMTUyLjU3YzEuNDQtNC43NCw0LjY4LTcuNjgsMTAuMzItNy42OHY0LjQ0Yy02LjksMC05LjcyLDMuOS05LjcyLDkuMzZ2MTUuMTJoLTQuOTh2LTI4LjM4aDQuMzh2Ny4xNFoiLz48cGF0aCBkPSJNMTI5NC45NiwxNjkuNjF2NC4yaC01Ljg4Yy02Ljk2LDAtOS4yNC0zLjQ4LTkuMjQtOS41NHYtMTQuODhoLTQuOTJ2LTMuOTZoNC45MnYtNy4wOGg1LjA0djcuMDhoOS4zdjMuOTZoLTkuM3YxNC4zNGMwLDMuNzIsMS4yLDUuODgsNS41OCw1Ljg4aDQuNVoiLz48cGF0aCBkPSJNMTMwMC44NCwxMzYuMTljMC0xLjkyLC45Ni0yLjg4LDIuOTQtMi44OHMyLjk0LC45NiwyLjk0LDIuODgtLjksMi45NC0yLjk0LDIuOTQtMi45NC0xLjAyLTIuOTQtMi45NFptLjQ4LDM3LjYydi0yOC4zOGg0Ljk4djI4LjM4aC00Ljk4WiIvPjxyZWN0IHg9IjEwMjIuNSIgd2lkdGg9IjUiIGhlaWdodD0iMjUwIi8+PC9zdmc+";
+let logo = LS.get("logo",null)||DEFAULT_LOGO, sigImg = LS.get("sig",null);
 let mode="sale", trans="courier";
 
 /* ===================== helpers ===================== */
@@ -280,8 +301,8 @@ const g = n=>{const x=Number(n);return Number.isInteger(x)?String(x):String(+x.t
 const allCon = ()=>Object.assign({},BUILTIN_CON,userCon);
 const today = ()=>new Date().toISOString().slice(0,10);
 
-function nextNumber(dateStr){
-  const d=dateStr||today(); const pre="INV-"+d.slice(2,4)+d.slice(5,7);
+function nextNumber(dateStr,px){
+  const d=dateStr||today(); const pre=(px||"INV")+"-"+d.slice(2,4)+d.slice(5,7);
   let max=0; issued.forEach(n=>{if(n.startsWith(pre)){const s=parseInt(n.slice(pre.length),10);if(s>max)max=s}});
   return pre+String(max+1).padStart(3,"0");
 }
@@ -337,6 +358,9 @@ function state(){
     pk:[...$("pkTbl").tBodies[0].rows].map(r=>({on:r.querySelector(".pon").checked,r:r.querySelector(".pr").value.trim(),c:r.querySelector(".pc").value,s:r.querySelector(".ps").checked,l:+r.querySelector(".pl").value,w:+r.querySelector(".pw").value,h:+r.querySelector(".ph").value,n:+r.querySelector(".pn").value,g:+r.querySelector(".pg").value})),
     weighed:$("weighed").checked,
     van:{vehicle:$("v_vehicle").value.trim(),reg:$("v_reg").value.trim(),driver:$("v_driver").value.trim(),route:$("v_route").value.trim(),agent:$("v_agent").value.trim(),broker:$("v_broker").value.trim(),mrn_export:$("v_mrn_export").value.trim(),mrn_import:$("v_mrn_import").value.trim(),gmr:$("v_gmr").value.trim()},
+    test:{traveller:$("t_traveller").value.trim(),role:$("t_role").value.trim(),method:$("t_method").value,route:$("t_route").value.trim(),purpose:$("t_purpose").value.trim(),
+      venue:$("t_venue").value.trim(),address:lines($("t_address").value),country:$("t_country").value.trim(),cc:$("t_cc").value.trim().toUpperCase(),
+      out:$("t_out").value,back:$("t_back").value,rtype:$("t_route_type").value,carnet:$("t_route_type").value==="carnet"?$("t_carnet").value.trim():"",expref:$("t_expref").value.trim()},
     inc_letter:$("inc_letter").checked,letter_notes:$("letter_notes").value,sign:$("sign").checked};
   return S;
 }
@@ -359,6 +383,10 @@ function applyState(S){
   const v=S.van||{};set("v_vehicle",v.vehicle||"Ford Transit");set("v_reg",v.reg);set("v_driver",v.driver||"Chris Staunton");set("v_route",v.route);
   set("v_agent",v.agent);set("v_broker",v.broker);set("v_mrn_export",v.mrn_export);set("v_mrn_import",v.mrn_import);set("v_gmr",v.gmr);
   $("inc_letter").checked=!!S.inc_letter;$("letter_notes").value=S.letter_notes||"";$("sign").checked=!!S.sign;
+  const t=S.test||{};set("t_traveller",t.traveller||"Chris Staunton");set("t_role",t.role||"Director, Muoverti Limited");
+  if(t.method)$("t_method").value=t.method;set("t_route",t.route);set("t_purpose",t.purpose||"Product testing and evaluation");
+  set("t_venue",t.venue);$("t_address").value=(t.address||[]).join("\n");set("t_country",t.country);set("t_cc",t.cc);
+  set("t_out",t.out);set("t_back",t.back);$("t_route_type").value=t.rtype||(t.carnet?"carnet":"none");set("t_carnet",t.carnet);set("t_expref",t.expref);
   render();
 }
 function defaults(){
@@ -368,9 +396,14 @@ function defaults(){
 
 /* ===================== derived ===================== */
 function ctx(S){
-  const ret=S.mode==="return";
+  const ret=S.mode==="return", test=S.mode==="test";
   let sender,recv,destCC,destCountry;
-  if(ret){
+  if(test){
+    const t=S.test;
+    sender={name:CO.legal,lines:CO.address.concat(["EORI: "+CO.eori,"VAT: "+CO.vat,"Contact: "+CO.contact,CO.email+" · "+CO.phone])};
+    recv={name:CO.legal+" (owner – no change of ownership)",lines:["c/o "+(t.traveller||"traveller")+(t.venue?", "+t.venue:"")].concat(t.address)};
+    destCC=t.cc;destCountry=t.country;
+  }else if(ret){
     const p=S.pickup;
     sender={name:p.name,lines:(p.attention?[p.attention]:[]).concat(p.address)};
     recv={name:CO.legal,lines:CO.address.concat(["EORI: "+CO.eori])};
@@ -392,7 +425,7 @@ function ctx(S){
   const total=qty*S.unit_value+S.extra.reduce((a,x)=>a+x.q*x.v,0);
   const gross=pk.reduce((a,x)=>a+x.g,0),net=pk.reduce((a,x)=>a+x.n,0);
   const regime=EU.has(destCC)?"TCA":CHL.has(destCC)?"UKCH":null;
-  return {S,ret,van:S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,gross,net,regime};
+  return {S,ret,test,van:!test&&S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,gross,net,regime};
 }
 function checks(k){
   const S=k.S,E=[],W=[];
@@ -402,11 +435,22 @@ function checks(k){
   S.serials.forEach(sn=>{if(!/^\d+$/.test(sn))E.push(`Serial not numeric: ${sn}`);else if(sn.length!==10&&sn.length!==11)W.push(`Serial ${sn} has ${sn.length} digits – check bike label`)});
   if(new Set(S.serials).size!==S.serials.length)E.push("Duplicate serial numbers");
   if(!S.unit_value)E.push("Unit value missing");
-  if(!S.incoterm_place)E.push("Incoterm place missing");
+  if(!S.incoterm_place&&S.mode!=="test")E.push("Incoterm place missing");
   if(issued.includes(S.doc_number)&&!S._loaded)W.push(`${S.doc_number} already issued – use Next number unless re-printing`);
   if(S.mode==="sale"&&!S.sales_invoice_ref)E.push("Sale needs the Xero sales invoice number");
   if(S.mode==="demo"&&S.sales_invoice_ref)W.push("Demo has a sales invoice number – is it really a sale?");
-  if(S.mode==="return"){
+  if(S.mode==="test"){
+    const t=S.test;
+    if(!t.traveller)E.push("Traveller name missing");
+    if(!t.cc||t.cc.length!==2)E.push("Destination ISO country code missing");
+    if(!t.country)E.push("Destination country missing");
+    if(!t.out)E.push("Leave-UK date missing");
+    if(!t.back)E.push("Back-in-UK date missing");
+    if(t.out&&t.back&&t.back<t.out)E.push("Return date is before the leave date");
+    if(t.out&&t.back&&(new Date(t.back)-new Date(t.out))/864e5>365)W.push("Trip over 12 months – temporary admission/carnets usually allow 12 months");
+    if(t.rtype==="carnet"&&!t.carnet)E.push("ATA Carnet selected – enter the carnet number");
+    if(t.cc==="GB")W.push("Destination is GB – this isn't an export");
+  }else if(S.mode==="return"){
     if(!S.orig_ref&&!S.orig_mrn)E.push("Return needs original export invoice or MRN (RGR evidence)");
     if(!S.orig_mrn)W.push("No original export MRN – agent will rely on invoice evidence");
     if(!S.pickup.address.length)E.push("Collection address missing");
@@ -421,8 +465,8 @@ function checks(k){
     if(c.cc==="FR")W.push("France: mandataire, WEEE and packaging IDUs still open");
     if(c.cc==="DE")W.push("Germany: WEEE and LUCID packaging registration needed for placing on market");
   }
-  if(S.incoterm==="DDP"&&S.duties!=="shipper")E.push("DDP needs duties paid by shipper");
-  if(S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
+  if(S.mode!=="test"&&S.incoterm==="DDP"&&S.duties!=="shipper")E.push("DDP needs duties paid by shipper");
+  if(S.mode!=="test"&&S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
   if(!k.pk.length)E.push("No boxes selected to ship");
   k.pk.forEach((x,i)=>{if(x.n>x.g)E.push(`Box ${i+1}: net weight more than gross`);if(!x.c.trim())E.push(`Box ${i+1}: contents missing`)});
   if(k.pk.length&&!k.pk.some(x=>x.sn)&&S.serials.length)W.push("No box carries the bike serial – tick 'Bike S/N' on the main box");
@@ -459,19 +503,25 @@ function reason(k){
   const S=k.S;
   if(S.mode==="sale")return S.con.type==="private"?"Permanent sale to private individual":"Sale of goods";
   if(S.mode==="demo")return "Permanent export – demonstration unit supplied free of charge";
+  if(S.mode==="test")return "Temporary export – test equipment carried by traveller, to be returned to the UK unaltered";
   return "Return of goods to manufacturer – no sale, no change of ownership";
 }
 function invoicePage(k){
-  const S=k.S,cur=S.currency,ret=k.ret;
-  const title=ret?"PROFORMA INVOICE":"COMMERCIAL INVOICE";
-  let h=hd(title,ret?"For customs purposes only • Not a commercial transaction":null);
-  h+=partiesT(k,ret?"CONSIGNOR / EXPORTER":"EXPORTER",(S.mode!=="sale"||S.incoterm==="DDP")?"CONSIGNEE / IMPORTER":"CONSIGNEE");
+  const S=k.S,cur=S.currency,ret=k.ret,test=k.test,t=S.test;
+  const title=(ret||test)?"PROFORMA INVOICE":"COMMERCIAL INVOICE";
+  let h=hd(title,ret?"For customs purposes only • Not a commercial transaction":test?"TEMPORARY EXPORT • NOT FOR SALE • Goods travel with the named person and return to the UK":null);
+  h+=partiesT(k,ret?"CONSIGNOR / EXPORTER":test?"EXPORTER / OWNER":"EXPORTER",test?"DESTINATION (temporary)":(S.mode!=="sale"||S.incoterm==="DDP")?"CONSIGNEE / IMPORTER":"CONSIGNEE");
   const duty=S.duties==="shipper"?"duties and taxes payable by shipper":"duties and taxes payable by consignee";
-  const p=[["Invoice No.",S.doc_number],["Date",fdate(S.date)],["Currency",cur],["Incoterms",`${S.incoterm} ${S.incoterm_place} (${duty})`],
+  const p=test?[["Invoice No.",S.doc_number],["Date",fdate(S.date)],["Currency",cur],
+    ["Country of Origin",PROD.origin],["Country of Destination",k.destCountry],["Reason for Export",reason(k)],
+    ["Purpose",t.purpose],["Carried by",`${t.traveller}${t.role?", "+t.role:""}`],["Travelling by",t.method]]
+   :[["Invoice No.",S.doc_number],["Date",fdate(S.date)],["Currency",cur],["Incoterms",`${S.incoterm} ${S.incoterm_place} (${duty})`],
     ["Country of Origin",PROD.origin],["Country of Destination",k.destCountry],["Reason for Export",reason(k)]];
+  if(test){if(t.route)p.push(["Route",t.route]);p.push(["Leaves UK",fdate(t.out)],["Returns to UK by",fdate(t.back)]);
+    if(t.carnet)p.push(["ATA Carnet no.",t.carnet]);if(t.expref)p.push(["UK export declaration",t.expref]);}
   if(S.mode==="sale"&&S.sales_invoice_ref&&S.sales_invoice_ref!==S.doc_number)p.push(["Sales invoice",S.sales_invoice_ref]);
   if(ret)p.push(["Original export ref.",`Sale / export invoice ${S.orig_ref||"–"}`+(S.orig_mrn?`  ·  Export MRN ${S.orig_mrn}`:"")]);
-  p.push([k.van?"Delivery Method":"Carrier",S.carrier]);
+  if(!test)p.push([k.van?"Delivery Method":"Carrier",S.carrier]);
   h+=kv(p);
   const d=[PROD.name];if(S.frame_colour)d.push(S.frame_colour+" frame");if(S.condition)d.push(S.condition);
   d.push("Serial No. "+S.serials.join(", "));if(ret)d.push(`Packed in ${k.pk.length} packages`);
@@ -482,8 +532,15 @@ function invoicePage(k){
      <tr class="tot"><td></td><td>${lab}</td><td></td><td></td><td></td><td class="n">${cur} ${money(k.total)}</td></tr></table>`;
   h+=`<p>Total packages: ${k.pk.length} &nbsp;·&nbsp; Total gross weight: ${g(k.gross)} kg</p>`;
   if(S.mode==="sale"){h+=`<p><b>Status: ${esc(S.payment_status)}</b></p><p class="it">Goods zero-rated for UK VAT as an export.</p>`}
+  else if(test){h+=`<p><b>NOT FOR SALE – NO PAYMENT – NO CHANGE OF OWNERSHIP. Commercial amount payable: ${cur} 0.00.</b></p><p>Value stated is for customs purposes only.</p>`}
   else if(S.mode==="demo"){h+=`<p><b>NO COMMERCIAL TRANSACTION – NO PAYMENT DUE. Commercial amount payable: ${cur} 0.00.</b></p><p>Goods supplied free of charge as a demonstration unit. Value stated is for customs purposes only.</p>`}
-  if(ret){
+  if(test){
+    h+=`<div class="h2">TEMPORARY EXPORT – STATEMENT</div>
+    <p>These goods are of United Kingdom origin and are owned by ${CO.legal}. They are being taken out of the UK temporarily by ${esc(t.traveller)} as professional test equipment for ${esc((t.purpose||"testing").toLowerCase())}. They will stay in the traveller's possession and control, will not be sold, hired or given away, and will be returned to the United Kingdom in the same state by ${fdate(t.back)}.</p>
+    <ul class="b"><li>At destination: temporary admission with relief from import duty and taxes is requested.</li>
+    <li>On return to Great Britain: Returned Goods Relief is claimed, quoting this document${t.expref?" and UK export declaration "+esc(t.expref):""}.</li>
+    ${t.carnet?`<li>These goods are also covered by ATA Carnet no. ${esc(t.carnet)}.</li>`:""}</ul>`;
+  }else if(ret){
     h+=`<div class="h2">CUSTOMS DECLARATION – RETURNED GOODS RELIEF (RGR)</div>
     <p>These goods are of United Kingdom origin, were previously exported from the UK, and are being returned to the manufacturer in an unaltered state. There is no sale and no change of ownership. The consignor and consignee are the same legal entity (${CO.legal}). Returned Goods Relief (RGR) is claimed on import into Great Britain.</p>
     <p><b>Instructions to import customs agent (GB):</b></p><ul class="b">
@@ -498,7 +555,7 @@ function invoicePage(k){
     <p>The exporter of the products covered by this document (GB EORI: ${CO.eori}) declares that, except where otherwise clearly indicated, these products are of United Kingdom preferential origin under the UK–Switzerland Trade Agreement.</p><p>${CO.town}, ${fdate(S.date)} &nbsp; ${CO.legal}</p>`;
   }
   h+=`<div class="h2">${ret?"DECLARATION":"EXPORTER'S DECLARATION"}</div>`;
-  h+=ret?`<p>I declare that the information given above is true and correct, that the goods described are as stated, and that the values shown are for customs purposes only.</p>`
+  h+=(ret||test)?`<p>I declare that the information given above is true and correct, that the goods described are as stated, and that the values shown are for customs purposes only.</p>`
         :`<p>The undersigned declares that the information contained in this invoice is true and correct, and that the goods described are of United Kingdom origin unless otherwise clearly indicated.</p>`;
   return h+sig(k);
 }
@@ -513,9 +570,11 @@ function packingPage(k){
   if(S.pk.every(x=>x.on!==false))h+=`<p>All ${k.pk.length} packages together constitute ${k.qty} complete MUOV Tilt Bike${k.qty>1?"s":""}, Serial No. ${esc(S.serials.join(", "))}.</p>`;
   else h+=`<p>Part shipment: ${k.pk.length} of ${S.pk.length*Math.max(1,k.qty)} packages for MUOV Tilt Bike Serial No. ${esc(S.serials.join(", "))}.</p>`;
   const n=[];
-  if(k.van){n.push("Route: "+S.van.route,`Vehicle: ${S.van.vehicle} (Reg ${S.van.reg})`)}
+  if(k.test){n.push(`Goods carried by ${S.test.traveller} (${S.test.method}) and kept in their possession throughout.`);
+    if(S.test.route)n.push("Route: "+S.test.route);n.push(`Returning to the UK by ${fdate(S.test.back)}.`);}
+  else if(k.van){n.push("Route: "+S.van.route,`Vehicle: ${S.van.vehicle} (Reg ${S.van.reg})`)}
   else n.push("Commercial invoice and packing list are lodged electronically with the carrier; a printed copy is enclosed with package 1.");
-  if(S.duties==="shipper")n.push("All duties and taxes are payable by the shipper under DDP terms. The consignee is not liable for any import charges.");
+  if(k.test){}else if(S.duties==="shipper")n.push("All duties and taxes are payable by the shipper under DDP terms. The consignee is not liable for any import charges.");
   else if(!k.ret)n.push("Import VAT and any duties are payable by the consignee on arrival.");
   n.push(`Queries: ${CO.contact}, ${CO.email}, ${CO.phone}`);
   h+=`<div class="h2">NOTES</div><ul class="b">${n.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -574,12 +633,27 @@ function customerLetterPage(k){
   h+=`<p style="margin-top:4mm">Kind regards,</p>`;
   return h+sig(k,false);
 }
+function travellerLetterPage(k){
+  const S=k.S,t=S.test;
+  let h=hd("TO WHOM IT MAY CONCERN","Temporary export of test equipment – goods travel with the named person");
+  h+=kv([["Date",fdate(S.date)],["Ref",S.doc_number]]);
+  h+=`<p style="margin-top:4mm">This letter confirms that <b>${esc(t.traveller)}</b>${t.role?", "+esc(t.role)+",":""} is carrying ${k.qty} MUOV Tilt Bike${k.qty>1?"s":""} (indoor smart exercise bicycle, HS ${PROD.hs}) on behalf of ${CO.legal}.</p>
+  <table>${[["Serial No.",S.serials.join(", ")],["Packed as",`${k.pk.length} package${k.pk.length===1?"":"s"}, ${g(k.gross)} kg gross`],
+    ["Value for customs",`${S.currency} ${money(k.total)} (no sale, no payment)`],["Purpose",t.purpose],["Destination",[t.venue].concat(t.address).filter(Boolean).join(", ")||t.country],
+    ["Travelling by",t.method]].concat(t.route?[["Route",t.route]]:[]).concat([["Leaves UK",fdate(t.out)],["Returns to UK by",fdate(t.back)]])
+    .concat(t.carnet?[["ATA Carnet no.",t.carnet]]:[]).concat(t.expref?[["UK export declaration",t.expref]]:[])
+    .map(r=>`<tr><td style="width:30%"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table>
+  <p>The goods are the property of ${CO.legal} and are being used as professional test equipment. They will not be sold, hired, lent or given away while abroad. There is no transfer of ownership. They will stay with the traveller and be brought back to the United Kingdom unaltered.</p>
+  <p>We ask that the goods be admitted temporarily with relief from import duty and taxes. On their return to Great Britain, ${CO.legal} will claim Returned Goods Relief.</p>
+  <p>The commercial invoice and packing list ${esc(S.doc_number)} are attached. Any queries: ${CO.contact}, ${CO.email}, ${CO.phone}</p>`;
+  return h+sig(k);
+}
 function checklistPage(k,ch){
   const S=k.S,c=S.con,L=[];
   const sec=(t,items)=>{if(items.length)L.push(`<div class="h2">${t}</div><ul class="b">${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`)};
   sec("❌ Must fix",ch.E);sec("⚠️ Check",ch.W);
   sec("Before sealing",["Serial on bike label matches documents","Weigh and measure each package; update the table","Sign invoice and packing list; 3 printed copies; one set in package 1"]);
-  if(!k.van&&!k.ret){
+  if(!k.van&&!k.ret&&!k.test){
     const ids=c.ids.map(x=>x[0]+" "+x[1]).join(", ")||"MISSING – ask consignee";
     sec("MyDHL+",[`Shipper EORI ${CO.eori}`,`Receiver ID: ${ids}${c.dhl?` (DHL ID type ${c.dhl})`:""}`,"Customs: 'Use my own invoice' – upload this PDF",
       `Invoice no. ${S.doc_number} · HS ${PROD.hs} · origin GB`,`Export reason: ${S.mode==="sale"?"Commercial / sale":"Permanent, demo unit, no sale (not Gift, not Sample)"}`,
@@ -594,14 +668,35 @@ function checklistPage(k,ch){
     it.push("Own goods, own van = own-account; no operator licence");
     sec("Van",it);
   }
-  if(!k.ret){
+  if(k.test){
+    const t=S.test;
+    sec("Customs route",[t.carnet?`ATA Carnet ${t.carnet} – get it stamped out and back at each border`:"No carnet – declare at each border as below"]);
+    if(!t.carnet){
+      sec("Leaving the UK",[
+        t.expref?`UK export declaration ${t.expref} ✓`:"Declare the goods: merchandise in baggage online service, or a full export via an agent",
+        "Online declaration can be made up to 5 days before you leave",
+        "Keep the export proof – you need it to claim RGR coming home",
+        "Own vehicle via Dover/Eurotunnel: check if a GMR is needed"]);
+      sec(`Arriving in ${t.country||"destination"}`,[
+        "Go to the red channel / 'goods to declare' – don't walk through",
+        "Ask for temporary admission as professional test equipment",
+        "Show this pack: letter, invoice, packing list",
+        "Customs may ask for a deposit or guarantee – take a card",
+        "Keep whatever document or stamp customs gives you"]);
+      sec(`Leaving ${t.country||"destination"}`,["Present the bikes to customs to close the temporary admission","Keep proof the goods left – stamp or document"]);
+    }
+    sec("Back in the UK",["Red channel / declare the goods as returned goods","Claim Returned Goods Relief: show this pack and the export proof","Bikes must come back unaltered and by "+fdate(t.back)]);
+    sec("Travel",["Check the airline/train oversize and weight limits for each box","Serials on bikes must match these documents","Carry the pack in hand luggage, not in the boxes"]);
+    sec("Note",["Rules vary by country – confirm with HMRC or a customs agent before you go"]);
+  }
+  if(!k.ret&&!k.test){
     const it=[k.regime?`Statement on origin printed (${k.regime}) – 0% duty`:"No UK preference statement for this country – check local origin needs"];
     if(!EU.has(k.destCC)&&!CHL.has(k.destCC))it.push("Ask consignee about local approvals checked at import (radio, electrical)");
     sec("Origin",it);
   }
   if(S.mode==="demo")sec("Demo",["Customs docs must not mention MUOV keeping ownership","Loan / ownership terms: separate agreement with the shop","If it comes back later: Returned Goods Relief (Return mode)","Back within 12 months and want to avoid VAT? Use an ATA Carnet instead"]);
-  sec("After despatch",["Keep proof of export (VAT zero-rating evidence)","Send consignee tracking + PDFs","Click 'Mark as issued' so the number isn't reused"]);
-  return `<div class="ttl" style="margin-top:0">${esc(S.doc_number)} — ${S.mode.toUpperCase()} — ${k.van?"VAN":"COURIER"} — INTERNAL CHECKLIST</div><p class="it">Internal only – do not send.</p>`+L.join("");
+  if(!k.test)sec("After despatch",["Keep proof of export (VAT zero-rating evidence)","Send consignee tracking + PDFs","Click 'Mark as issued' so the number isn't reused"]);
+  return `<div class="ttl" style="margin-top:0">${esc(S.doc_number)} — ${S.mode.toUpperCase()} — ${k.test?"ACCOMPANIED":k.van?"VAN":"COURIER"} — INTERNAL CHECKLIST</div><p class="it">Internal only – do not send.</p>`+L.join("");
 }
 
 /* ===================== render ===================== */
@@ -610,15 +705,20 @@ function render(){
   document.querySelectorAll(".sale-only").forEach(e=>e.classList.toggle("hide",mode!=="sale"));
   document.querySelectorAll(".return-only").forEach(e=>e.classList.toggle("hide",mode!=="return"));
   document.querySelectorAll(".not-return").forEach(e=>e.classList.toggle("hide",mode==="return"));
-  document.querySelectorAll(".van-only").forEach(e=>e.classList.toggle("hide",trans!=="van"));
+  document.querySelectorAll(".van-only").forEach(e=>e.classList.toggle("hide",trans!=="van"||mode==="test"));
+  document.querySelectorAll(".test-only").forEach(e=>e.classList.toggle("hide",mode!=="test"));
+  $("carnetRow").classList.toggle("hide",$("t_route_type").value!=="carnet");
+  document.querySelectorAll(".not-test").forEach(e=>{if(mode==="test")e.classList.add("hide")});
+  $("segTrans").classList.toggle("hide",mode==="test");
   document.querySelectorAll(".courier-only").forEach(e=>e.classList.toggle("hide",trans!=="courier"||mode==="return"));
   const S=state(),k=ctx(S),ch=checks(k);
   const docs=[];
+  if(k.test)docs.push(["tletter","Traveller's letter",travellerLetterPage]);
   if(k.van&&!k.ret)docs.push(["letter","To Whom It May Concern",vanLetterPage]);
-  docs.push(["invoice",k.ret?"Proforma invoice":"Commercial invoice",invoicePage]);
+  docs.push(["invoice",(k.ret||k.test)?"Proforma invoice":"Commercial invoice",invoicePage]);
   docs.push(["packing","Packing list",packingPage]);
   if(k.van&&!k.ret)docs.push(["driver","Driver pack",driverPage]);
-  if(!k.van&&!k.ret&&S.inc_letter)docs.push(["cust","Customer letter",customerLetterPage]);
+  if(!k.van&&!k.ret&&!k.test&&S.inc_letter)docs.push(["cust","Customer letter",customerLetterPage]);
   docs.push(["checklist","Checklist (internal)",x=>checklistPage(x,ch)]);
   $("docToggles").innerHTML=docs.map(d=>`<label class="chk"><input type="checkbox" data-doc="${d[0]}" ${docOn[d[0]]!==false?"checked":""}> ${d[1]}</label>`).join("");
   $("pages").innerHTML=docs.map(d=>`<section class="page ${docOn[d[0]]===false?"off":""}"><span class="tag">${d[1]}</span>${d[2](k)}</section>`).join("");
@@ -633,6 +733,8 @@ function bind(){
   ["segMode","segTrans"].forEach(id=>$(id).addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;
     if(id==="segMode"){mode=b.dataset.v;if(mode==="return"){$("incoterm").value="DAP";$("duties").value="receiver";$("incoterm_place").value="West Drayton";$("condition").value="Unaltered since export"}
+      else if(mode==="test"){$("condition").value="Test unit – remains property of Muoverti Limited";$("carrier").value="Accompanied by traveller";$("duties").value="receiver";
+        if(!$("t_out").value)$("t_out").value=$("date").value;if(!$("doc_number").value||/^INV-/.test($("doc_number").value))$("doc_number").value=nextNumber($("date").value,"TX")}
       else if(mode==="demo"){$("condition").value=$("condition").value||"Demonstration unit";if(!$("unit_value").value)$("unit_value").value=2500}}
     else{trans=b.dataset.v;$("packPreset").value=trans==="van"?"skid":"cartons";loadPkgs(PRESETS[$("packPreset").value]);
       if(trans==="van"){$("incoterm").value="DAP";$("duties").value="receiver";$("carrier").value="Personal delivery and installation by seller"}
@@ -655,7 +757,7 @@ function bind(){
   $("pkTbl").addEventListener("change",e=>{if(e.target.classList.contains("pon"))e.target.closest("tr").classList.toggle("pkoff",!e.target.checked)});
   $("pkTbl").addEventListener("click",e=>{if(e.target.classList.contains("pdel")){e.target.closest("tr").remove();render()}});
   $("loadPreset").onclick=()=>{loadPkgs(PRESETS[$("packPreset").value]);$("weighed").checked=false;render()};
-  $("nextNo").onclick=()=>{$("doc_number").value=mode==="return"?"PF-"+(lines($("serials").value)[0]||nextNumber($("date").value).slice(4)):nextNumber($("date").value);render()};
+  $("nextNo").onclick=()=>{$("doc_number").value=mode==="test"?nextNumber($("date").value,"TX"):mode==="return"?"PF-"+(lines($("serials").value)[0]||nextNumber($("date").value).slice(4)):nextNumber($("date").value);render()};
   $("markIssued").onclick=()=>{const n=$("doc_number").value.trim();if(n&&!issued.includes(n)){issued.push(n);LS.set("issued",issued)}render()};
   $("docToggles").addEventListener("change",e=>{const d=e.target.dataset.doc;if(d){docOn[d]=e.target.checked;LS.set("docOn",docOn);render()}});
   $("printBtn").onclick=()=>{const S=state();const prev=document.title;document.title=`${S.doc_number}_Export_Pack`;window.print();setTimeout(()=>document.title=prev,500)};
@@ -663,6 +765,7 @@ function bind(){
     r.onload=()=>{set(r.result);LS.set(key,r.result);$(prev).src=r.result;$(prev).classList.remove("hide");render()};r.readAsDataURL(f)})};
   img("logoFile","logoPrev","logo",v=>logo=v);img("sigFile","sigPrev","sig",v=>sigImg=v);
   if(logo){$("logoPrev").src=logo;$("logoPrev").classList.remove("hide")}
+  $("logoReset").onclick=()=>{logo=DEFAULT_LOGO;try{localStorage.removeItem("muovpack.logo")}catch(e){};$("logoPrev").src=logo;render()};
   if(sigImg){$("sigPrev").src=sigImg;$("sigPrev").classList.remove("hide")}
   $("saveJson").onclick=()=>{const S=state();const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(S.doc_number||"shipment")+".json";a.click()};
