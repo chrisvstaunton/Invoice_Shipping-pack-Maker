@@ -85,7 +85,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.2 · 15 Dec 2026</small></h1>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.3 · 15 Dec 2026</small></h1>
   <div class="sub">MUOV bike · mat · bike + mat kit. Sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
@@ -188,7 +188,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
       <div><label>Origin ISO code</label><input id="m_occ" maxlength="2" style="text-transform:uppercase"></div>
     </div>
     <label>Description</label><input id="m_desc">
-    <div class="sub">Currency is set below. Mat is not UK origin, so it never gets the UK preference statement.</div>
+    <div class="sub">Default £23 per mat = cost excl. transport. In EUR use about €27. Currency is set below. Mat is not UK origin, so it never gets the UK preference statement.</div>
   </fieldset>
 
   <fieldset>
@@ -299,7 +299,7 @@ const CO = {
   signName:"Chris Staunton", signTitle:"Director"
 };
 const PROD = {name:"MUOV Tilt Bike (TB002) – indoor smart exercise bicycle", short:"MUOV Tilt Bike", hs:"9506.91.10", origin:"United Kingdom"};
-const MAT = {desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm", short:"MUOV bike floor mat", hs:"9506.91.10", origin:"China", occ:"CN", batch:"MAT-2026-0001", value:60, net:3.6};
+const MAT = {desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm", short:"MUOV bike floor mat", hs:"9506.91.10", origin:"China", occ:"CN", batch:"MAT-2026-0001", value:23, net:3.6};
 const MAT_BOX = {c:"MUOV exercise mat (rolled, in carton)",s:false,m:true,l:100,w:15,h:15,n:3.6,g:4.2};
 const VAT_RATES = {AT:20,BE:21,BG:20,HR:25,CY:19,CZ:21,DK:25,EE:24,FI:25.5,FR:20,DE:19,GR:24,HU:27,IE:23,IT:22,LV:21,LT:21,LU:17,MT:18,NL:21,PL:23,PT:23,RO:21,SK:23,SI:22,ES:21,SE:25,MC:20,CH:8.1,LI:8.1,GB:20,ZA:15,AE:5};
 const PRESETS = {
@@ -327,8 +327,8 @@ const EXAMPLES = {
   "Sale · van · Monaco (INV-0067)":{mode:"sale",trans:"van",doc_number:"INV-0067",date:"2026-05-28",sales_invoice_ref:"INV-0067",payment_status:"PAID IN FULL",conKey:"kemal-cingillioglu",serials:["1521100047"],frame_colour:"Harlequin",condition:"New",currency:"GBP",unit_value:4995,extra:[{d:"Delivery and installation service – Monaco",q:1,v:250}],incoterm:"DAP",incoterm_place:"Monaco",duties:"receiver",carrier:"Personal delivery and installation by seller",preset:"skid",van:{reg:"YP26KPE",route:"UK → France → Monaco"}},
   "Demo · courier · Berlin (INV-2608001)":{mode:"demo",trans:"courier",doc_number:"INV-2608001",date:"2026-08-05",conKey:"veloroo",serials:["1521100035"],condition:"Used demonstration unit",currency:"GBP",unit_value:2500,extra:[],incoterm:"DDP",incoterm_place:"Berlin",duties:"shipper",carrier:"DHL Express – Economy Select",preset:"cartons"},
   "Demo · van · Switzerland (INV-0072)":{mode:"demo",trans:"van",doc_number:"INV-0072",date:"2026-05-28",conKey:"jan-herweijer",serials:["1521100038"],frame_colour:"Orange",condition:"Demonstration unit",currency:"GBP",unit_value:3000,extra:[],incoterm:"DAP",incoterm_place:"Erlenbach",duties:"receiver",carrier:"Personal delivery and installation by seller",preset:"skid",van:{reg:"YP26KPE",route:"UK → France → Italy → Switzerland (Chiasso/Brogeda)"}},
-  "Mat only · demo · courier · Berlin":{mode:"demo",trans:"courier",prod:"mat",doc_number:"INV-2612001",date:"2026-12-15",conKey:"veloroo",serials:[],condition:"New",currency:"EUR",unit_value:"",mat:{qty:2,batch:"MAT-2026-0001",value:60,hs:"9506.91.10",origin:"China",occ:"CN",desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm"},extra:[],incoterm:"DDP",incoterm_place:"Berlin",duties:"shipper",carrier:"DHL Express",preset:"mat",vat:{on:true,kind:"import",rate:null,amt:null,payer:"shipper",sheet:true}},
-  "Kit · sale · courier · Berlin (4 boxes)":{mode:"sale",trans:"courier",prod:"kit",doc_number:"INV-2612002",date:"2026-12-15",sales_invoice_ref:"INV-0090",payment_status:"PAID IN FULL",conKey:"veloroo",serials:["1621100060"],condition:"New",currency:"EUR",unit_value:5995,mat:{qty:1,batch:"MAT-2026-0001",value:60,hs:"9506.91.10",origin:"China",occ:"CN",desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm"},extra:[],incoterm:"DDP",incoterm_place:"Berlin",duties:"shipper",carrier:"DHL Express",preset:"kit",inc_letter:true},
+  "Mat only · demo · courier · Berlin":{mode:"demo",trans:"courier",prod:"mat",doc_number:"INV-2612001",date:"2026-12-15",conKey:"veloroo",serials:[],condition:"New",currency:"GBP",unit_value:"",mat:{qty:2,batch:"MAT-2026-0001",value:23,hs:"9506.91.10",origin:"China",occ:"CN",desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm"},extra:[],incoterm:"DDP",incoterm_place:"Berlin",duties:"shipper",carrier:"DHL Express",preset:"mat",vat:{on:true,kind:"import",rate:null,amt:null,payer:"shipper",sheet:true}},
+  "Kit · sale · courier · Berlin (4 boxes)":{mode:"sale",trans:"courier",prod:"kit",doc_number:"INV-2612002",date:"2026-12-15",sales_invoice_ref:"INV-0090",payment_status:"PAID IN FULL",conKey:"veloroo",serials:["1621100060"],condition:"New",currency:"EUR",unit_value:5995,mat:{qty:1,batch:"MAT-2026-0001",value:27,hs:"9506.91.10",origin:"China",occ:"CN",desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm"},extra:[],incoterm:"DDP",incoterm_place:"Berlin",duties:"shipper",carrier:"DHL Express",preset:"kit",inc_letter:true},
   "Return · courier · Cannes → UK":{mode:"return",trans:"courier",doc_number:"PF-16201100012",date:"2026-07-10",pickup:{name:"Muoverti Limited",attention:"c/o Hôtel Belle Plage",address:["2 rue Brougham","06400 Cannes","France"],country:"France",cc:"FR"},orig_ref:"MUOV-1097",serials:["16201100012"],condition:"Unaltered since export",currency:"EUR",unit_value:5800,extra:[],incoterm:"DAP",incoterm_place:"West Drayton",duties:"receiver",carrier:"DHL Express",preset:"cartons",
      pk:[{c:"Base box – Tiltbike base assembly",s:true,l:118,w:31,h:55,n:38,g:39.6},{c:"Frame box – Tiltbike frame",s:false,l:100,w:10,h:80,n:6,g:6.6},{c:"Accessories box",s:false,l:50,w:38,h:32,n:4,g:4.5}],weighed:true}
 };
@@ -422,7 +422,7 @@ function state(){
 function applyState(S){
   mode=S.mode||"sale";trans=S.trans||"courier";prod=S.prod||"bike";setSeg("segMode",mode);setSeg("segTrans",trans);setSeg("segProd",prod);
   const m=Object.assign({qty:prod==="bike"?0:1,batch:MAT.batch,value:MAT.value,hs:MAT.hs,origin:MAT.origin,occ:MAT.occ,desc:MAT.desc},S.mat||{});
-  if(m.hs==="3918.10.90")m.hs=MAT.hs;if(m.desc==="MUOV exercise floor mat – PVC/PU composite, 1950 × 1000 mm")m.desc=MAT.desc;
+  if(m.hs==="3918.10.90")m.hs=MAT.hs;if(+m.value===60)m.value=MAT.value;if(m.desc==="MUOV exercise floor mat – PVC/PU composite, 1950 × 1000 mm")m.desc=MAT.desc;
   $("m_qty").value=m.qty;$("m_batch").value=m.batch;$("m_value").value=m.value;$("m_hs").value=m.hs;$("m_origin").value=m.origin;$("m_occ").value=m.occ;$("m_desc").value=m.desc;
   const vt=S.vat||{};$("vat_on").checked=!!vt.on;$("vat_kind").value=vt.kind||"import";$("vat_rate").value=vt.rate??"";$("vat_amt").value=vt.amt??"";$("vat_payer").value=vt.payer||"shipper";$("vat_sheet").checked=vt.sheet!==false;
   const set=(id,v)=>{$(id).value=v??""};
