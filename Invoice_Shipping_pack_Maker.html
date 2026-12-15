@@ -85,7 +85,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.3 · 15 Dec 2026</small></h1>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.4 · 15 Dec 2026</small></h1>
   <div class="sub">MUOV bike · mat · bike + mat kit. Sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
@@ -422,7 +422,7 @@ function state(){
 function applyState(S){
   mode=S.mode||"sale";trans=S.trans||"courier";prod=S.prod||"bike";setSeg("segMode",mode);setSeg("segTrans",trans);setSeg("segProd",prod);
   const m=Object.assign({qty:prod==="bike"?0:1,batch:MAT.batch,value:MAT.value,hs:MAT.hs,origin:MAT.origin,occ:MAT.occ,desc:MAT.desc},S.mat||{});
-  if(m.hs==="3918.10.90")m.hs=MAT.hs;if(+m.value===60)m.value=MAT.value;if(m.desc==="MUOV exercise floor mat – PVC/PU composite, 1950 × 1000 mm")m.desc=MAT.desc;
+  if(m.hs==="3918.10.90")m.hs=MAT.hs;if(+m.value===60)m.value=MAT.value;if(/^MUOV exercise floor mat/.test(m.desc||""))m.desc=MAT.desc;if(m.hs==="9506.91")m.hs=MAT.hs;
   $("m_qty").value=m.qty;$("m_batch").value=m.batch;$("m_value").value=m.value;$("m_hs").value=m.hs;$("m_origin").value=m.origin;$("m_occ").value=m.occ;$("m_desc").value=m.desc;
   const vt=S.vat||{};$("vat_on").checked=!!vt.on;$("vat_kind").value=vt.kind||"import";$("vat_rate").value=vt.rate??"";$("vat_amt").value=vt.amt??"";$("vat_payer").value=vt.payer||"shipper";$("vat_sheet").checked=vt.sheet!==false;
   const set=(id,v)=>{$(id).value=v??""};
@@ -523,7 +523,7 @@ function checks(k){
   if(!S.incoterm_place&&S.mode!=="test")E.push("Incoterm place missing");
   if(issued.includes(S.doc_number)&&!S._loaded)W.push(`${S.doc_number} already issued – use Next number unless re-printing`);
   if(S.mode==="sale"&&!S.sales_invoice_ref)E.push("Sale needs the Xero sales invoice number");
-  if(S.mode==="demo"&&S.sales_invoice_ref)W.push("Demo has a sales invoice number – is it really a sale?");
+  if(S.mode!=="sale")S.sales_invoice_ref="";
   if(S.mode==="test"){
     const t=S.test;
     if(!t.traveller)E.push("Traveller name missing");
@@ -550,6 +550,7 @@ function checks(k){
     if(c.cc==="FR")W.push("France: mandataire, WEEE and packaging IDUs still open");
     if(c.cc==="DE")W.push(k.matOnly?"Germany: LUCID packaging registration needed for placing on market":"Germany: WEEE and LUCID packaging registration needed for placing on market");
   }
+  if(S.mode!=="return"&&S.mode!=="test"&&/west drayton/i.test(S.incoterm_place))E.push(`Incoterm place is West Drayton – should be the destination town (e.g. ${(S.con.address.slice(-2,-1)[0]||"").replace(/^\d+\s*/,"")||"Berlin"})`);
   if(S.mode!=="test"&&S.incoterm==="DDP"&&S.duties!=="shipper")E.push("DDP needs duties paid by shipper");
   if(S.mode!=="test"&&S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
   if(!k.pk.length)E.push("No boxes selected to ship");
@@ -634,7 +635,7 @@ function invoicePage(k){
     rows+=`<tr><td>${++item}</td><td>${d.map(esc).join("<br>")}</td><td>${PROD.hs}</td><td class="n">${k.qty}</td><td class="n">${money(S.unit_value)}</td><td class="n">${money(k.qty*S.unit_value)}</td></tr>`;
   }
   if(k.hasMat){
-    const m=S.mat,d=[m.desc||MAT.desc];if(k.matOnly&&S.condition&&S.condition!=="New")d.push(S.condition);
+    const m=S.mat,d=[m.desc||MAT.desc];
     if(m.batch)d.push("Batch "+m.batch);
     d.push(`Country of origin: ${m.origin} (${m.occ})`+(m.occ!=="GB"?" – not UK preferential origin":""));
     if(ret&&k.matOnly)d.push(`Packed in ${k.pk.length} packages`);
