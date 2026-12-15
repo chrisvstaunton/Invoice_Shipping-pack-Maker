@@ -159,7 +159,8 @@ button{cursor:pointer}
         <div class="boxrow" style="color:var(--dim);font-size:10px;font-family:var(--mono)">
           <span>CODE</span><span>NAME</span><span>KG</span><span>ON</span></div>
         <div id="boxRows"></div>
-        <div class="hint">Untick a box and the rest renumber automatically, e.g. 1/2 and 2/2. Bike serial is the same on every box, so the set stays matched. The box code is appended to make each box serial unique.</div>
+        <div class="seg" id="segKit" style="margin-top:8px"><button data-v="bike">Bike only · 3 boxes</button><button data-v="kit">Full kit + mat · 4 boxes</button></div>
+        <div class="hint">Full kit adds the MAT BOX (MB) as box 4, so every label reads BOX n / 4. Untick a box and the rest renumber automatically, e.g. 1/2 and 2/2. Bike serial is the same on every box, so the set stays matched. The box code is appended to make each box serial unique.</div>
       </div>
     </div>
 
@@ -2538,12 +2539,15 @@ const DEFAULTS={
   boxes:[
     {code:"BB", name:"BASE BOX",       num:1, kg:"40", on:true},
     {code:"FB", name:"FRAME BOX",      num:2, kg:"8",  on:true},
-    {code:"AB", name:"ACCESSORY BOX",  num:3, kg:"6",  on:true}
+    {code:"AB", name:"ACCESSORY BOX",  num:3, kg:"6",  on:true},
+    {code:"MB", name:"MAT BOX",        num:4, kg:"4",  on:false}
   ]
 };
 let S = load();
 function load(){
-  try{ const v=JSON.parse(localStorage.getItem(KEY)); return v?Object.assign({},DEFAULTS,v):structuredClone(DEFAULTS) }
+  try{ const v=JSON.parse(localStorage.getItem(KEY)); const o=v?Object.assign({},DEFAULTS,v):structuredClone(DEFAULTS);
+    if(!o.boxes.some(b=>b.code==="MB")) o.boxes.push(structuredClone(DEFAULTS.boxes[3]));
+    return o }
   catch(e){ return structuredClone(DEFAULTS) }
 }
 function save(){
@@ -2633,8 +2637,9 @@ function labelSvg(b){
   /* ---- identification + QR ---- */
   g+=qrSvg(qrPayload(b),45,19.5,28,S.ecc);
   g+=txt(internal?"www.MUOV.BIKE":"MRP QR",59,47.8,2.2,{align:"middle",fill:"#555"});
-  g+=txt("TB002 INDOOR TRAINING BIKE",3,19.8,2.45,{w:700});
-  g+=txt("BIKE SERIAL",3,25,2.2,{ls:0.15});
+  const isMat=b.code==="MB";
+  g+=txt(isMat?"TB002 KIT \u00b7 EXERCISE MAT":"TB002 INDOOR TRAINING BIKE",3,19.8,2.45,{w:700});
+  g+=txt(isMat?"KIT / BIKE SERIAL":"BIKE SERIAL",3,25,2.2,{ls:0.15});
   g+=txt(serial(),3,28,4.4,{w:800});
   g+=txt("BOX SERIAL",3,35.5,2.2,{ls:0.15});
   g+=txt(boxSerial(b),3,38.5,3.3,{w:700});
@@ -2685,7 +2690,7 @@ function labelSvg(b){
   }
 
   /* ---- identity block (both variants) ---- */
-  g+=txt("Indoor training bike / V\u00e9lo d\u2019entra\u00eenement d\u2019int\u00e9rieur",3,idY,2.5,{w:600});
+  g+=txt(b.code==="MB"?"Exercise mat / Tapis d\u2019exercice":"Indoor training bike / V\u00e9lo d\u2019entra\u00eenement d\u2019int\u00e9rieur",3,idY,2.5,{w:600});
   g+=txt(S.co+", "+S.ad1,3,idY+4.5,2.4,{});
   g+=txt(S.ad2,3,idY+8,2.4,{});
   g+=txt(S.contact,3,idY+11.5,2.4,{});
@@ -2712,6 +2717,7 @@ function paint(){
   $("#tagSizes") && 0;
   $(".bartag").textContent = `${internal?S.refInt:S.ref} \u00b7 76 \u00d7 ${labelHeight()} mm \u00b7 ZEBRA`;
   paintLogo();
+  paintKit();
   $$("#segPaper button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.paper));
   $("#scaleRow").style.display = S.paper==="a4" ? "" : "none";
   applyPageSize();
@@ -2760,6 +2766,10 @@ function paintLogo(){
     : L.kind==="svg" ? `<svg viewBox="${L.vb}">${L.inner}</svg>`
     : `<img src="${L.href}" alt="">`;
 }
+function paintKit(){
+  const mb=S.boxes.find(b=>b.code==="MB"), kit=!!(mb&&mb.on)&&S.boxes.filter(b=>b.on).length===4;
+  $$("#segKit button").forEach(b=>b.classList.toggle("on",b.dataset.v===(kit?"kit":(mb&&mb.on?"":"bike"))));
+}
 function paintBoxes(){
   $("#boxRows").innerHTML=S.boxes.map((b,i)=>`
     <div class="boxrow">
@@ -2786,6 +2796,8 @@ function bind(){
     el.oninput=()=>{ S[k]= el.type==="number" ? +el.value : el.value; paint() };
   });
   $$("#segVariant button").forEach(b=>b.onclick=()=>{ S.variant=b.dataset.v; paint() });
+  $$("#segKit button").forEach(btn=>btn.onclick=()=>{ const kit=btn.dataset.v==="kit";
+    S.boxes.forEach(b=>{ b.on = b.code==="MB" ? kit : true }); paintBoxes(); paint() });
   $$("#segPaper button").forEach(b=>b.onclick=()=>{ S.paper=b.dataset.v; paint() });
   ["FR","IT","ES"].forEach(k=>{ const c=$("#t"+k); c.checked=!!S["show"+k];
     c.onchange=()=>{ S["show"+k]=c.checked; paint() }; });
