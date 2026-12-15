@@ -540,7 +540,6 @@ function checks(k){
     if(k.matPk&&S.pkMode!=="once"&&k.matPk!==S.mat.qty)W.push(`${k.matPk} mat carton(s) for ${S.mat.qty} mat(s) – one mat per carton expected`);
     if(!k.matPk)W.push("No mat carton in the package list – load the mat or kit preset");
     if(k.kit&&S.mat.qty!==S.serials.length)W.push(`Kit: ${S.serials.length} bike(s) but ${S.mat.qty} mat(s)`);
-    if(/^9506/.test(S.mat.hs))W.push("Mat HS 9506.91 as accessory for the MUOV bike – keep the description saying so");
   }else if(k.matPk)W.push("Mat carton in packages but product is Bike – switch to Bike + mat kit");
   if(k.vatAmt&&S.vat.on&&S.vat.kind==="uk"&&mode!=="return")W.push("UK VAT on an export – exports are normally zero-rated; check");
   if(S.vat.on&&!k.vatRate&&S.vat.amt==null)W.push("VAT on but rate is 0 – enter a rate or amount");
