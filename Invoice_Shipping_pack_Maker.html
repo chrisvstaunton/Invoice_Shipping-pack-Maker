@@ -85,7 +85,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.6 · 15 Dec 2026</small></h1>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.7 · 15 Dec 2026</small></h1>
   <div class="sub">MUOV bike · mat · bike + mat kit. Sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
@@ -188,6 +188,10 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
       <div><label>Origin ISO code</label><input id="m_occ" maxlength="2" style="text-transform:uppercase"></div>
     </div>
     <label>Description</label><input id="m_desc">
+    <div class="row">
+      <div><label>Mats per package (cartons taped together)</label><input id="m_per" type="number" min="1" step="1"></div>
+      <div class="sub" style="align-self:end">e.g. 2 mats, 2 cartons taped = 1 package. Edit weight/size in Packages if needed.</div>
+    </div>
     <div class="sub">Default £23 per mat = cost excl. transport. In EUR use about €27. Currency is set below. Mat is not UK origin, so it never gets the UK preference statement.</div>
   </fieldset>
 
@@ -300,7 +304,7 @@ const CO = {
 };
 const PROD = {name:"MUOV Tilt Bike (TB002) – indoor smart exercise bicycle", short:"MUOV Tilt Bike", hs:"9506.91.10", origin:"United Kingdom"};
 const MAT = {desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm", short:"MUOV bike floor mat", hs:"9506.91.10", origin:"China", occ:"CN", batch:"MAT-2026-0001", value:23, net:3.6};
-const MAT_BOX = {c:"MUOV exercise mat (rolled, in carton)",s:false,m:true,l:100,w:15,h:15,n:3.6,g:4.2};
+const MAT_BOX = {c:"MUOV bike floor mat (rolled, in carton)",s:false,m:true,l:100,w:15,h:15,n:3.6,g:4.2};
 const VAT_RATES = {AT:20,BE:21,BG:20,HR:25,CY:19,CZ:21,DK:25,EE:24,FI:25.5,FR:20,DE:19,GR:24,HU:27,IE:23,IT:22,LV:21,LT:21,LU:17,MT:18,NL:21,PL:23,PT:23,RO:21,SK:23,SI:22,ES:21,SE:25,MC:20,CH:8.1,LI:8.1,GB:20,ZA:15,AE:5};
 const PRESETS = {
   cartons:[
@@ -414,7 +418,7 @@ function readCon(){
 }
 function state(){
   const S={mode,trans,prod,
-    mat:{qty:parseInt($("m_qty").value,10)||0,batch:$("m_batch").value.trim(),value:parseFloat($("m_value").value)||0,hs:$("m_hs").value.trim(),origin:$("m_origin").value.trim(),occ:$("m_occ").value.trim().toUpperCase(),desc:$("m_desc").value.trim()},
+    mat:{qty:parseInt($("m_qty").value,10)||0,batch:$("m_batch").value.trim(),value:parseFloat($("m_value").value)||0,hs:$("m_hs").value.trim(),origin:$("m_origin").value.trim(),occ:$("m_occ").value.trim().toUpperCase(),desc:$("m_desc").value.trim(),per:Math.max(1,parseInt($("m_per").value,10)||1)},
     vat:{on:$("vat_on").checked,kind:$("vat_kind").value,rate:$("vat_rate").value===""?null:parseFloat($("vat_rate").value),amt:$("vat_amt").value===""?null:parseFloat($("vat_amt").value),payer:$("vat_payer").value,sheet:$("vat_sheet").checked},
     doc_number:$("doc_number").value.trim(),date:$("date").value,sales_invoice_ref:$("sales_invoice_ref").value.trim(),payment_status:$("payment_status").value,
     con:readCon(),conKey:$("conSel").value,
@@ -438,7 +442,7 @@ function applyState(S){
   mode=S.mode||"sale";trans=S.trans||"courier";prod=S.prod||"bike";setSeg("segMode",mode);setSeg("segTrans",trans);setSeg("segProd",prod);
   const m=Object.assign({qty:prod==="bike"?0:1,batch:MAT.batch,value:MAT.value,hs:MAT.hs,origin:MAT.origin,occ:MAT.occ,desc:MAT.desc},S.mat||{});
   if(m.hs==="3918.10.90")m.hs=MAT.hs;if(+m.value===60)m.value=MAT.value;if(/^MUOV exercise floor mat/.test(m.desc||""))m.desc=MAT.desc;if(m.hs==="9506.91")m.hs=MAT.hs;
-  $("m_qty").value=m.qty;$("m_batch").value=m.batch;$("m_value").value=m.value;$("m_hs").value=m.hs;$("m_origin").value=m.origin;$("m_occ").value=m.occ;$("m_desc").value=m.desc;
+  $("m_qty").value=m.qty;$("m_batch").value=m.batch;$("m_value").value=m.value;$("m_hs").value=m.hs;$("m_origin").value=m.origin;$("m_occ").value=m.occ;$("m_desc").value=m.desc;$("m_per").value=m.per||1;
   const vt=S.vat||{};$("vat_on").checked=!!vt.on;$("vat_kind").value=vt.kind||"import";$("vat_rate").value=vt.rate??"";$("vat_amt").value=vt.amt??"";$("vat_payer").value=vt.payer||"shipper";$("vat_sheet").checked=vt.sheet!==false;
   const set=(id,v)=>{$(id).value=v??""};
   set("doc_number",S.doc_number);set("date",S.date||today());set("sales_invoice_ref",S.sales_invoice_ref);
@@ -499,9 +503,18 @@ function ctx(S){
   for(let i=0;i<bikes;i++)one.forEach(x=>{if(x.on===false)return;
     if(S.pkMode==="once"){pk.push(Object.assign({},x,{sn:x.s?(S.serials[snIdx++]||""):"",ref:(x.r||"").trim()}));return;}const own=(x.r||"").split(",").map(t=>t.trim()).filter(Boolean);
     pk.push(Object.assign({},x,{sn:x.s?(S.serials[i]||""):"",ref:own.length?(own[i]||own[own.length-1]):""}))});
+  if(matOnly&&S.pkMode!=="once"&&S.mat.per>1){
+    const per=S.mat.per, mats=pk.filter(x=>x.m), rest=pk.filter(x=>!x.m), out=[];
+    for(let i=0;i<mats.length;i+=per){const grp=mats.slice(i,i+per),b=grp.length,base=grp[0];
+      if(b===1){out.push(base);continue}
+      const cols=Math.ceil(Math.sqrt(b)),rws=Math.ceil(b/cols);
+      out.push(Object.assign({},base,{c:`${b} × ${base.c} – cartons taped together as one package`,n:grp.reduce((a,x)=>a+x.n,0),g:grp.reduce((a,x)=>a+x.g,0),
+        w:base.w*cols,h:base.h*rws,mats:b}))}
+    pk.length=0;pk.push(...out,...rest);
+  }
   pk.forEach(x=>{if(x.m&&hasMat&&!x.ref&&S.mat.batch)x.ref="Batch "+S.mat.batch});
   const qty=S.serials.length;
-  const expected=S.pk.filter(x=>x.c.trim()).length*(S.pkMode==="once"?1:Math.max(1,matOnly?mq:qty));
+  const expected=matOnly?pk.length:S.pk.filter(x=>x.c.trim()).length*(S.pkMode==="once"?1:Math.max(1,qty));
   const goods=qty*S.unit_value+mq*S.mat.value;
   const total=goods+S.extra.reduce((a,x)=>a+x.q*x.v,0);
   const vatCC=S.vat.kind==="uk"?"GB":(ret?"GB":test?S.test.cc:S.con.cc);
@@ -509,7 +522,7 @@ function ctx(S){
   const vatAmt=S.vat.on?(S.vat.amt!=null&&!isNaN(S.vat.amt)?S.vat.amt:Math.round(total*vatRate)/100):0;
   const gross=pk.reduce((a,x)=>a+x.g,0),net=pk.reduce((a,x)=>a+x.n,0);
   const regime=EU.has(destCC)?"TCA":CHL.has(destCC)?"UKCH":null;
-  const matPk=pk.filter(x=>x.m).length;
+  const matPk=pk.filter(x=>x.m).reduce((a,x)=>a+(x.mats||1),0);
   return {S,ret,test,van:!test&&S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,expected,gross,net,regime,
     matOnly,kit,hasMat,mq,matPk,vatCC,vatRate,vatAmt,goods};
 }
@@ -566,6 +579,9 @@ function checks(k){
     if(c.cc==="DE")W.push(k.matOnly?"Germany: LUCID packaging registration needed for placing on market":"Germany: WEEE and LUCID packaging registration needed for placing on market");
   }
   if(S.mode!=="return"&&S.mode!=="test"&&/west drayton/i.test(S.incoterm_place))E.push(`Incoterm place is West Drayton – should be the destination town (e.g. ${(S.con.address.slice(-2,-1)[0]||"").replace(/^\d+\s*/,"")||"Berlin"})`);
+  if(S.mode!=="return"&&S.mode!=="test"&&S.incoterm_place&&S.con.address.length&&!/west drayton/i.test(S.incoterm_place)&&
+     !S.con.address.join(" ").toLowerCase().includes(S.incoterm_place.toLowerCase()))
+    W.push(`Incoterm place "${S.incoterm_place}" isn't in the consignee address – should it be ${(S.con.address.slice(-2,-1)[0]||"").replace(/^\d+\s*/,"")}?`);
   if(S.mode!=="test"&&S.incoterm==="DDP"&&S.duties!=="shipper")E.push("DDP needs duties paid by shipper");
   if(S.mode!=="test"&&S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
   if(!k.pk.length)E.push("No boxes selected to ship");
@@ -925,7 +941,7 @@ function bind(){
   $("side").addEventListener("input",e=>{if(e.target.type!=="file")render()});
   $("side").addEventListener("change",e=>{if(e.target.type!=="file")render()});
   $("incoterm").addEventListener("change",()=>{const v=$("incoterm").value;$("duties").value=v==="DDP"?"shipper":"receiver";render()});
-  $("conSel").addEventListener("change",()=>{const c=allCon()[$("conSel").value];if(c){fillCon(c);if(!$("incoterm_place").value)$("incoterm_place").value=(c.address.slice(-2,-1)[0]||"").replace(/^\d+\s*/,"")}render()});
+  $("conSel").addEventListener("change",()=>{const c=allCon()[$("conSel").value];if(c){fillCon(c);if(mode!=="return")$("incoterm_place").value=(c.address.slice(-2,-1)[0]||"").replace(/^\d+\s*/,"")}render()});
   $("conSave").onclick=()=>{const c=readCon();if(!c.name){alert("Consignee name needed");return}
     const key=$("conSel").value&&!BUILTIN_CON[$("conSel").value]?$("conSel").value:c.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     userCon[key]=c;LS.set("consignees",userCon);refreshConSel(key);render()};
