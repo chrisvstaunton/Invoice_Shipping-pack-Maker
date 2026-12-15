@@ -85,7 +85,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.4 · 15 Dec 2026</small></h1>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.5 · 15 Dec 2026</small></h1>
   <div class="sub">MUOV bike · mat · bike + mat kit. Sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
@@ -315,7 +315,13 @@ PRESETS.kit = PRESETS.cartons.concat([MAT_BOX]);
 PRESETS.kitvan = PRESETS.skid.concat([MAT_BOX]);
 PRESETS.mat = [MAT_BOX];
 const BUILTIN_CON = {
-  "veloroo":{name:"Veloroo UG (haftungsbeschränkt)",attention:"Richard Hudson / Oskar Brailsford",address:["Chausseestraße 124","10115 Berlin","Germany"],country:"Germany",cc:"DE",phone:"+49 32 221094664",ids:[["EORI","DE928542268137334"],["USt-IdNr","DE359262821"]],type:"business",dhl:""},
+  "veloroo":{name:"Veloroo UG (haftungsbeschränkt)",attention:"Oskar Brailsford",address:["Chausseestraße 124","10115 Berlin","Germany"],country:"Germany",cc:"DE",phone:"+49 32 221094664",ids:[["EORI","DE928542268137334"],["USt-IdNr","DE359262821"]],type:"business",dhl:""},
+  "veloroo-sheffield":{name:"VELOROO Sheffield",attention:"Richard Hudson",address:["87 Fitzwilliam Street","Sheffield","S1 4JP","United Kingdom"],country:"United Kingdom",cc:"GB",phone:"",ids:[],type:"business",dhl:""},
+  "73-degrees":{name:"73 Degrees Bicycle Shop",attention:"Jim Cartridge",address:["11 Bath Hill","Keynsham, Bristol","BS31 1EB","United Kingdom"],country:"United Kingdom",cc:"GB",phone:"",ids:[],type:"business",dhl:""},
+  "richmond-cycles":{name:"Richmond Cycles",attention:"Richard Roberts",address:["425–427 Richmond Road","East Twickenham","TW1 2EF","United Kingdom"],country:"United Kingdom",cc:"GB",phone:"",ids:[],type:"business",dhl:""},
+  "peloton-bike-store":{name:"Peloton Bike Store",attention:"Dietrich Schroen",address:["Chaussée Romaine 254","4300 Waremme","Belgium"],country:"Belgium",cc:"BE",phone:"",ids:[],type:"business",dhl:""},
+  "cyclovia":{name:"Cyclovia",attention:"Camilo Calvo Rodríguez",address:["Chaussée de Waterloo 521","1050 Ixelles, Brussels","Belgium"],country:"Belgium",cc:"BE",phone:"",ids:[],type:"business",dhl:""},
+  "kaptein-tweewielers":{name:"Kaptein Tweewielers",attention:"Thijs van Dalen",address:["Marathonweg 14H","1076 TG Amsterdam","Netherlands"],country:"Netherlands",cc:"NL",phone:"",ids:[],type:"business",dhl:""},
   "arcturus":{name:"Arcturus Shipping CC",attention:"Yvan Nicolella",address:["23 Hohenort Avenue","Constantia Heights","Cape Town 7806","South Africa"],country:"South Africa",cc:"ZA",phone:"",ids:[["SARS customs code","CU25515649"]],type:"business",dhl:"IEC"},
   "jan-herweijer":{name:"Jan Herweijer",attention:"",address:["Forchstrasse 2c","8703 Erlenbach","Switzerland"],country:"Switzerland",cc:"CH",phone:"+41 797888007",ids:[],type:"private",dhl:""},
   "kemal-cingillioglu":{name:"Kemal Cingillioglu",attention:"",address:["30 Avenue de Grande Bretagne","98000 Monaco"],country:"Monaco",cc:"MC",phone:"+33 578633778",ids:[],type:"private",dhl:""}
