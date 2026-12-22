@@ -127,6 +127,18 @@ button{cursor:pointer}
     </div>
 
     <div class="sec">
+      <div class="sech"><span>Order</span></div>
+      <div class="secb">
+        <div class="seg" id="segOrder"><button data-v="bike">Bike</button><button data-v="frame">Frameset</button><button data-v="mat">Mat only</button></div>
+        <div class="fld" id="rowSize"><label>Size</label><select id="fSize"><option value="">Choose…</option><option>XS</option><option>S</option><option>R</option><option>M</option><option>L</option></select></div>
+        <div class="fld" id="rowColour"><label>Colour</label><select id="fColour"><option value="">Choose…</option><option>Alabaster</option><option>Obsidian</option><option>Basalt</option><option>Mossstone</option><option>Bespoke</option></select></div>
+        <div class="fld" id="rowPaint"><label>Paint ref</label><input type="text" id="fPaint" maxlength="24" placeholder="bespoke paint reference"></div>
+        <label class="tog" id="rowMat" style="margin-top:6px"><input type="checkbox" id="tMat"> Add a floor mat</label>
+        <div class="hint" id="skuHint"></div>
+      </div>
+    </div>
+
+    <div class="sec">
       <div class="sech"><span>Brand mark</span></div>
       <div class="secb">
         <div class="logobox" id="logoPrev"></div>
@@ -139,30 +151,32 @@ button{cursor:pointer}
     </div>
 
     <div class="sec">
-      <div class="sech"><span>Bike</span></div>
+      <div class="sech"><span>Serial number</span></div>
       <div class="secb">
         <div class="serialbig" id="serPrev">15201100001</div>
+        <div class="hint" id="serHint" style="margin:0 0 6px"></div>
+        <div class="fld" id="rowBatch"><label>Batch</label><input type="text" id="fBatch" maxlength="20" placeholder="optional"></div>
+        <div id="serFields">
         <div class="fld"><label>Model</label><select id="fModel"><option value="1">1 — Type 1</option><option value="2">2 — Type 2</option></select></div>
         <div class="fld"><label>Year</label><select id="fYear"></select></div>
         <div class="fld"><label>Location</label><select id="fLoc"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>
         <div class="fld"><label>Change maj/min</label>
           <input type="number" id="fMaj" min="0" max="9" style="max-width:52px">
           <input type="number" id="fMin" min="0" max="9" style="max-width:52px"></div>
-        <div class="fld" id="rowFrame"><label>Frame type</label><select id="fFrame"><option value="R">R — Road</option><option value="M">M — MTB</option><option value="T">T — Tri</option><option value="D">D — Direct Drive</option><option value="">None — bike serial (reprint)</option></select></div>
-        <div class="hint" id="serHint"></div>
-        <div class="fld"><label>Serial no.</label><input type="number" id="fSeq" min="1" max="99999"></div>
+        <div class="fld" id="rowFrame"><label>Frame type</label><select id="fFrame"><option value="R">R — Road</option><option value="M">M — MTB</option><option value="T">T — Tri</option><option value="D">D — Direct Drive</option></select></div>
+                <div class="fld"><label>Serial no.</label><input type="number" id="fSeq" min="1" max="99999"></div>
         <div class="fld"><label>Or type it</label><input type="text" id="fManual" maxlength="16" placeholder="override"></div>
+        </div>
       </div>
     </div>
 
     <div class="sec">
-      <div class="sech"><span>Boxes in the set</span></div>
+      <div class="sech"><span>Boxes to print</span></div>
       <div class="secb">
         <div class="boxrow" style="color:var(--dim);font-size:10px;font-family:var(--mono)">
-          <span>CODE</span><span>NAME</span><span>KG</span><span>ON</span></div>
+          <span>CODE</span><span>NAME</span><span>KG</span><span>PRINT</span></div>
         <div id="boxRows"></div>
-        <div class="seg" id="segKit" style="margin-top:8px"><button data-v="frame">Frame only · 1 box</button><button data-v="bike">Bike only · 3 boxes</button><button data-v="kit">Full kit + mat · 4 boxes</button></div>
-        <div class="hint">Full kit adds the MAT BOX (MB) as box 4, so every label reads BOX n / 4. Untick a box and the rest renumber automatically, e.g. 1/2 and 2/2. Frame only gives the frame serial with its type letter, e.g. 16201R00117, and works only with the BASE BOX off. The serial is the same on every box, so the set stays matched. The box code is appended to make each box serial unique.</div>
+        <div class="hint">The order sets which boxes are in the shipment. Untick a box to skip printing it, e.g. for a single reprint. Its number and barcode stay the same.</div>
       </div>
     </div>
 
@@ -171,7 +185,7 @@ button{cursor:pointer}
       <div class="secb">
         <div class="fld" data-only="full"><label>Payload</label><input type="text" id="fQr"></div>
         <div class="fld" data-only="internal"><label>Payload</label><input type="text" id="fQrInt"></div>
-        <div class="hint">Tokens: <b>{serial}</b> bike serial, <b>{box}</b> box code, <b>{boxserial}</b> combined, <b>{gtin}</b>. Point this at whatever your MRP serves.</div>
+        <div class="hint">Tokens: <b>{serial}</b> bike serial, <b>{box}</b> box code, <b>{boxserial}</b> combined, <b>{gtin}</b>, <b>{sku}</b> part number. Point this at whatever your MRP serves.</div>
         <div class="fld" style="margin-top:8px"><label>Error correction</label>
           <select id="fEcc"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></div>
       </div>
@@ -180,7 +194,6 @@ button{cursor:pointer}
     <div class="sec">
       <div class="sech"><span>Fixed content</span></div>
       <div class="secb">
-        <div class="fld"><label>GTIN</label><input type="text" id="fGtin"></div>
         <div class="fld"><label>Company</label><input type="text" id="fCo"></div>
         <div class="fld"><label>Address 1</label><input type="text" id="fAd1"></div>
         <div class="fld"><label>Address 2</label><input type="text" id="fAd2"></div>
@@ -207,6 +220,7 @@ button{cursor:pointer}
             <option value="2">200%</option>
             <option value="2.5">250%</option>
           </select></div>
+        <div class="fld" id="rowDpi"><label>Zebra resolution</label><select id="fDpi"><option value="300">300 dpi</option><option value="203">203 dpi</option></select></div>
         <div class="hint" id="printHint"></div>
       </div>
     </div>
@@ -2519,6 +2533,58 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"
 const r3=n=>Math.round(n*1000)/1000;
 const KEY="muov_box_label_printer_v1";
 
+const SKUS={"bike|XS|Alabaster":["1P12000","5061108110010"],
+ "bike|XS|Obsidian":["1P12001","5061108110027"],
+ "bike|XS|Basalt":["1P12002","5061108110034"],
+ "bike|XS|Mossstone":["1P12003","5061108110041"],
+ "bike|S|Alabaster":["1P12004","5061108110058"],
+ "bike|S|Obsidian":["1P12005","5061108110065"],
+ "bike|S|Basalt":["1P12006","5061108110072"],
+ "bike|S|Mossstone":["1P12007","5061108110089"],
+ "bike|M|Alabaster":["1P12008","5061108110096"],
+ "bike|M|Obsidian":["1P12009","5061108110102"],
+ "bike|M|Basalt":["1P12010","5061108110119"],
+ "bike|M|Mossstone":["1P12011","5061108110126"],
+ "bike|L|Alabaster":["1P12012","5061108110133"],
+ "bike|L|Obsidian":["1P12013","5061108110140"],
+ "bike|L|Basalt":["1P12014","5061108110157"],
+ "bike|L|Mossstone":["1P12015","5061108110164"],
+ "frame|XS|Alabaster":["1P12016","5061108110171"],
+ "frame|XS|Obsidian":["1P12017","5061108110188"],
+ "frame|XS|Basalt":["1P12018","5061108110195"],
+ "frame|XS|Mossstone":["1P12019","5061108110201"],
+ "frame|S|Alabaster":["1P12020","5061108110218"],
+ "frame|S|Obsidian":["1P12021","5061108110225"],
+ "frame|S|Basalt":["1P12022","5061108110232"],
+ "frame|S|Mossstone":["1P12023","5061108110249"],
+ "frame|M|Alabaster":["1P12024","5061108110256"],
+ "frame|M|Obsidian":["1P12025","5061108110263"],
+ "frame|M|Basalt":["1P12026","5061108110270"],
+ "frame|M|Mossstone":["1P12027","5061108110287"],
+ "frame|L|Alabaster":["1P12028","5061108110294"],
+ "frame|L|Obsidian":["1P12029","5061108110300"],
+ "frame|L|Basalt":["1P12030","5061108110317"],
+ "frame|L|Mossstone":["1P12031","5061108110324"],
+ "mat":["1P12032","5061108110331"],
+ "bike|R|Alabaster":["1P12033","5061108110348"],
+ "bike|R|Obsidian":["1P12034","5061108110355"],
+ "bike|R|Basalt":["1P12035","5061108110362"],
+ "bike|R|Mossstone":["1P12036","5061108110379"],
+ "frame|R|Alabaster":["1P12037","5061108110386"],
+ "frame|R|Obsidian":["1P12038","5061108110393"],
+ "frame|R|Basalt":["1P12039","5061108110409"],
+ "frame|R|Mossstone":["1P12040","5061108110416"],
+ "bike|XS|Bespoke":["1P12041",""],
+ "bike|S|Bespoke":["1P12042",""],
+ "bike|R|Bespoke":["1P12043",""],
+ "bike|M|Bespoke":["1P12044",""],
+ "bike|L|Bespoke":["1P12045",""],
+ "frame|XS|Bespoke":["1P12046",""],
+ "frame|S|Bespoke":["1P12047",""],
+ "frame|R|Bespoke":["1P12048",""],
+ "frame|M|Bespoke":["1P12049",""],
+ "frame|L|Bespoke":["1P12050",""]};
+
 const YEARS={"52":"2025","62":"2026","72":"2027","82":"2028","92":"2029","02":"2030"};
 
 const DEFAULTS={
@@ -2526,13 +2592,13 @@ const DEFAULTS={
   paper:"zebra", scale:"fit",
   showFR:true, showIT:true, showES:true,
   model:"1", year:"62", loc:"0", maj:"1", min:"1", seq:1, manual:"", ftype:"R",
+  order:"bike", size:"", colour:"", paint:"", mat:false, batch:"", dpi:"300",
   ecc:"M",
   qr:"https://muov.bike/b/{boxserial}",
   qrInt:"https://www.muov.bike",
   refInt:"TB002-PKG-LBL-INT-A",
   intNote:"INTERNAL USE ONLY",
   logo:null,
-  gtin:"5061108110003",
   co:"Muoverti Limited",
   ad1:"364 Stockley Close,",
   ad2:"West Drayton UB7 9BL, United Kingdom / Royaume-Uni",
@@ -2542,13 +2608,18 @@ const DEFAULTS={
     {code:"BB", name:"BASE BOX",       num:1, kg:"40", on:true},
     {code:"FB", name:"FRAME BOX",      num:2, kg:"8",  on:true},
     {code:"AB", name:"ACCESSORY BOX",  num:3, kg:"6",  on:true},
-    {code:"MB", name:"MAT BOX",        num:4, kg:"4",  on:false}
+    {code:"MB", name:"MAT BOX",        num:4, kg:"4",  on:true}
   ]
 };
+const FTYPES={R:"ROAD",M:"MTB",T:"TRI",D:"DIRECT DRIVE"};
 let S = load();
 function load(){
   try{ const v=JSON.parse(localStorage.getItem(KEY)); const o=v?Object.assign({},DEFAULTS,v):structuredClone(DEFAULTS);
-    if(!o.boxes.some(b=>b.code==="MB")) o.boxes.push(structuredClone(DEFAULTS.boxes[3]));
+    if(!v||!v.order||o.boxes.length!==4){ const old=(v&&v.boxes)||[];
+      o.boxes=structuredClone(DEFAULTS.boxes); o.boxes.forEach(b=>{ const p=old.find(x=>x.code===b.code); if(p) b.kg=p.kg }); }
+    o.boxes.forEach(b=>b.on=true);
+    o.size=""; o.colour=""; o.paint="";   /* never carry a product choice over to the next session */
+    if(!FTYPES[o.ftype]) o.ftype="R";
     return o }
   catch(e){ return structuredClone(DEFAULTS) }
 }
@@ -2558,27 +2629,79 @@ function save(){
 }
 
 function serial(){
+  if(S.order==="mat") return S.batch.trim().toUpperCase();
   if(S.manual.trim()) return S.manual.trim().toUpperCase();
-  return `${S.model}${S.year}${S.loc}${S.maj}${frameOrder()&&S.ftype?S.ftype:S.min}${String(S.seq).padStart(5,"0")}`;
+  return `${S.model}${S.year}${S.loc}${S.maj}${frameOrder()?S.ftype:S.min}${String(S.seq).padStart(5,"0")}`;
 }
 /* Frame serials carry a type letter in place of the minor change digit.
-   Only valid when the base box is not in the order. */
-const FTYPES={R:"ROAD",M:"MTB",T:"TRI",D:"DIRECT DRIVE"};
-function baseOn(){ return S.boxes[0].on }
-function frameOrder(){ return !baseOn() && S.boxes[1].on }
-function frameLetter(){ const m=serial().match(/[A-Z]/); return m?m[0]:"" }
+   Only valid for a frameset order (no base box). */
+function frameOrder(){ return S.order==="frame" }
+function frameLetter(){ return frameOrder()?(serial().match(/[A-Z]/)||[""])[0]:"" }
+/* boxes that belong to the order, in shipping order; "on" only means print it */
+function setBoxes(){
+  const [bb,fb,ab,mb]=S.boxes;
+  if(S.order==="mat") return [mb];
+  return (S.order==="frame"?[fb,ab]:[bb,fb,ab]).concat(S.mat?[mb]:[]);
+}
+function printBoxes(){ return setBoxes().filter(b=>b.on) }
+function isMatBox(b){ return b===S.boxes[3] }
+function sku(b){
+  const k=b&&isMatBox(b)||S.order==="mat" ? "mat" : `${S.order}|${S.size}|${S.colour}`;
+  return SKUS[k] ? {pn:SKUS[k][0],gtin:SKUS[k][1]} : null;
+}
 function serialError(){
+  if(S.order==="mat") return "";
+  if(!S.size||!S.colour) return "Choose the size and colour, so the boxes get the right barcode.";
   const s=serial();
-  if(!/[A-Z]/.test(s)) return "";
-  if(baseOn()) return `${s} is a frame-only serial. Untick BASE BOX, or use a bike serial.`;
-  if(!/^\d{5}[RMTD]\d{5}$/.test(s)) return `${s} is not a valid frame serial. Expected e.g. 16201R00117 (letter R, M, T or D).`;
+  if(frameOrder()){
+    if(!/^\d{5}[RMTD]\d{5}$/.test(s)) return `${s} is not a frameset serial. Expected e.g. 16201R00117 (letter R, M, T or D).`;
+  }else if(/[A-Z]/.test(s)) return `${s} is a frameset serial. Choose Frameset, or use a bike serial.`;
+  else if(!/^\d{10,11}$/.test(s)) return `${s} is not a bike serial. Expected 11 digits, e.g. 16201100117.`;
   return "";
 }
-function boxSerial(b){ return `${serial()}-${b.code}` }
+
+/* ---------- barcodes: Code 128 / GS1-128 / EAN-13, drawn on whole printer dots ---------- */
+const C128="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
+function c128(codes){
+  const sum=codes.reduce((a,c,i)=>a+c*(i||1),0)%103;
+  let out="",bar=true;
+  codes.concat(sum,106).forEach(c=>{ for(const d of C128[c]){ out+=(bar?"1":"0").repeat(+d); bar=!bar } });
+  return out;
+}
+function gs1Bits(digits){ return c128([105,102].concat(digits.match(/../g).map(Number))) }     /* start C, FNC1 */
+function textBits(t){ return c128([104].concat([...t].map(c=>c.charCodeAt(0)-32))) }            /* set B */
+function eanBits(g){
+  const L=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+  const P=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"][+g[0]];
+  const inv=x=>[...x].map(c=>c==="1"?"0":"1").join("");
+  let o="101";
+  for(let i=0;i<6;i++){ const l=L[+g[i+1]]; o+=P[i]==="L"?l:[...inv(l)].reverse().join("") }
+  o+="01010"; for(let i=7;i<13;i++) o+=inv(L[+g[i]]);
+  return o+"101";
+}
+function moduleMm(){ return S.dpi==="203" ? 3*25.4/203.2 : 4*25.4/300 }
+function barcode(b){
+  const k=sku(b);
+  if(isMatBox(b)) return {bits:eanBits(k.gtin), title:`${k.pn} \u00b7 FLOOR MAT`, hri:k.gtin};
+  if(!k.gtin) return {bits:textBits(k.pn), title:"MUOV INTERNAL PART NO.", hri:k.pn};
+  const set=setBoxes().filter(x=>!isMatBox(x)), n=set.indexOf(b)+1, p2=v=>String(v).padStart(2,"0");
+  const data="0"+k.gtin+p2(n)+p2(set.length);
+  return {bits:gs1Bits("8006"+data), title:`${k.pn} \u00b7 ${S.order==="frame"?"FRAMESET":"BIKE"} PIECE ${n} OF ${set.length}`, hri:`(8006)${data}`};
+}
+const BC_H=30;
+function barcodeSvg(b,y){
+  const c=barcode(b), m=moduleMm(), dot=S.dpi==="203"?25.4/203.2:25.4/300, h=19;
+  const x0=Math.round((W-c.bits.length*m)/2/dot)*dot;
+  let o="";
+  for(const t of c.bits.matchAll(/1+/g)) o+=`<rect x="${(x0+t.index*m).toFixed(4)}" y="${r3(y+4.8)}" width="${(t[0].length*m).toFixed(4)}" height="${h}"/>`;
+  return txt(c.title,W/2,y+1.4,2.3,{w:600,align:"middle"})+`<g fill="#000" shape-rendering="crispEdges">${o}</g>`+
+    txt(c.hri,W/2,y+25,3,{align:"middle",ls:0.15});
+}
+function boxSerial(b){ return `${S.order==="mat"?sku(b).pn+(serial()?"-"+serial():""):serial()}-${b.code}` }
 function qrPayload(b){
   const src = S.variant==="internal" ? S.qrInt : S.qr;
-  return src.replace(/\{serial\}/g,serial()).replace(/\{box\}/g,b.code)
-             .replace(/\{boxserial\}/g,boxSerial(b)).replace(/\{gtin\}/g,frameLetter()?"":S.gtin);
+  return src.replace(/\{serial\}/g,serial()).replace(/\{sku\}/g,(sku(b)||{}).pn||"").replace(/\{box\}/g,b.code)
+             .replace(/\{boxserial\}/g,boxSerial(b)).replace(/\{gtin\}/g,(sku(b)||{}).gtin||"");
 }
 
 /* ---------- QR as vector ---------- */
@@ -2619,12 +2742,13 @@ function logoSvg(x,y,boxW,boxH){
 /* ---------- the label ---------- */
 const W=76;
 const HEIGHTS={full:152, internal:102};
-const SEC_H={FR:25, IT:31.5, ES:15.5};
+const SEC_H={FR:16.5, IT:25.5, ES:12.5};
+const ID_Y=46;
 function sectionsOn(){ return ["FR","IT","ES"].filter(k=>S["show"+k]) }
 function labelHeight(){
   if(S.variant==="internal") return 102;
-  const idY = 53 + sectionsOn().reduce((a,k)=>a+SEC_H[k],0);
-  return (idY+14 <= 93.5) ? 102 : 152;
+  const idY = ID_Y+BC_H+2 + sectionsOn().reduce((a,k)=>a+SEC_H[k],0);
+  return (idY+14 <= 99) ? 102 : 152;
 }
 function txt(t,x,y,size,o){
   o=o||{};
@@ -2644,43 +2768,48 @@ function labelSvg(b){
 
   /* ---- header ---- */
   g+=logoSvg(3,4,22,5.1);
-  const onB=S.boxes.filter(x=>x.on), n=onB.indexOf(b)+1||b.num, tot=onB.length||3;
-  g+=txt(`BOX ${n} / ${tot}`,73,3,6.5,{w:800,align:"end"});
-  g+=txt(`${b.name} \u00b7 ${b.code} \u00b7 ${b.kg} kg`,73,11.5,3,{w:600,align:"end"});
-  g+=rule(17);
+  const set=setBoxes(), k=sku(b), isMat=isMatBox(b), matOnly=S.order==="mat", fl=frameLetter();
+  g+=txt(`BOX ${set.indexOf(b)+1} / ${set.length}`,73,2.2,6.5,{w:800,align:"end"});
+  g+=txt(`${b.name} \u00b7 ${b.code} \u00b7 ${b.kg} kg`,73,10.6,3,{w:600,align:"end"});
+  g+=rule(15.4);
 
   /* ---- identification + QR ---- */
-  g+=qrSvg(qrPayload(b),45,19.5,28,S.ecc);
-  g+=txt(internal?"www.MUOV.BIKE":"MRP QR",59,47.8,2.2,{align:"middle",fill:"#555"});
-  const isMat=b.code==="MB", fl=frameLetter();
-  g+=txt(isMat?"TB002 KIT \u00b7 EXERCISE MAT":fl?`TB002 FRAME \u00b7 ${FTYPES[fl]||fl}`:"TB002 INDOOR TRAINING BIKE",3,19.8,2.45,{w:700});
-  g+=txt((isMat?"KIT / ":"")+(fl?"FRAME SERIAL":"BIKE SERIAL"),3,25,2.2,{ls:0.15});
-  g+=txt(serial(),3,28,4.4,{w:800});
-  g+=txt("BOX SERIAL",3,35.5,2.2,{ls:0.15});
-  g+=txt(boxSerial(b),3,38.5,3.3,{w:700});
-  if(!fl) g+=txt(`GTIN ${S.gtin}`,3,44.5,2.5,{});
-  g+=rule(51);
+  g+=qrSvg(qrPayload(b),47,16.9,26,S.ecc);
+  g+=txt(internal?"www.MUOV.BIKE":"MRP QR",60,43.2,2,{align:"middle",fill:"#555"});
+  g+=txt(isMat?"FLOOR MAT FOR MUOV BIKE":fl?`TB002 FRAMESET \u00b7 ${FTYPES[fl]}`:"TB002 INDOOR TRAINING BIKE",3,17,2.35,{w:700});
+  if(!isMat) g+=txt(`SIZE ${S.size} \u00b7 ${S.colour.toUpperCase()}`,3,20.4,3,{w:800});
+  if(!matOnly||serial()){
+    g+=txt(matOnly?"BATCH":(isMat?"KIT / ":"")+(fl?"FRAME SERIAL":"BIKE SERIAL"),3,25,2,{ls:0.15});
+    g+=txt(serial(),3,27.4,matOnly?3.4:4.2,{w:800});
+  }
+  g+=txt(matOnly?"BOX REF":"BOX SERIAL",3,33.1,2,{ls:0.15});
+  g+=txt(boxSerial(b),3,35.4,matOnly?2.4:3.1,{w:700});
+  g+=txt(`PART ${k.pn}`,3,39.8,2.3,{w:600});
+  if(k.gtin) g+=txt(`GTIN ${k.gtin}`,3,42.8,2.3,{});
+  else if(S.paint.trim()) g+=txt(`PAINT ${S.paint.trim()}`,3,42.8,2.3,{w:600});
+  g+=rule(ID_Y);
+  g+=barcodeSvg(b,ID_Y);
+  g+=rule(ID_Y+BC_H);
 
   let idY;
   if(internal){
     /* ---- internal marking ---- */
-    g+=`<rect x="3" y="53.5" width="70" height="11" fill="#000"/>`;
-    g+=rule(69);
-    idY=72;
+    g+=`<rect x="3" y="78" width="70" height="6" fill="#000"/>`;
+    idY=86;
   }else{
-    let y=51;   /* last rule */
+    let y=ID_Y+BC_H;   /* last rule */
     if(S.showFR){
-      g+=`<g transform="translate(3,${r3(y+2)}) scale(0.13,0.13)">${TRIMAN}</g>`;
-      g+=txt("\u00c9l\u00e9ments d\u2019emballage",19,y+2.5,3.7,{w:700});
-      g+=txt("S\u00e9parez les \u00e9l\u00e9ments avant de trier",19,y+8,2.6,{});
-      g+=`<rect x="19" y="${r3(y+12)}" width="22" height="9.5" fill="#000"/>`;
-      g+=txt("BAC DE TRI",30,y+15.2,2.9,{w:700,align:"middle",fill:"#fff"});
-      g+=txt("FR",45,y+15.2,2.6,{w:700});
+      g+=`<g transform="translate(3,${r3(y+1.8)}) scale(0.13,0.13)">${TRIMAN}</g>`;
+      g+=txt("\u00c9l\u00e9ments d\u2019emballage",19,y+1.9,3.5,{w:700});
+      g+=txt("S\u00e9parez les \u00e9l\u00e9ments avant de trier",19,y+6.5,2.5,{});
+      g+=`<rect x="19" y="${r3(y+10)}" width="22" height="5.2" fill="#000"/>`;
+      g+=txt("BAC DE TRI",30,y+11.2,2.7,{w:700,align:"middle",fill:"#fff"});
+      g+=txt("FR",45,y+11.3,2.5,{w:700});
       y+=SEC_H.FR; g+=rule(y);
     }
     if(S.showIT){
-      g+=txt("RACCOLTA DIFFERENZIATA \u00b7 IT",3,y+2,2.6,{w:700,ls:0.1});
-      const ty=y+6.5, rh=5.6;
+      g+=txt("RACCOLTA DIFFERENZIATA \u00b7 IT",3,y+1.6,2.5,{w:700,ls:0.1});
+      const ty=y+5.3, rh=4.7;
       g+=`<rect x="3" y="${r3(ty)}" width="70" height="${rh*4}" fill="none" stroke="#000" stroke-width="0.25"/>`;
       for(let k=1;k<4;k++) g+=`<rect x="3" y="${r3(ty+rh*k)}" width="70" height="0.25" fill="#000"/>`;
       g+=`<rect x="25" y="${r3(ty)}" width="0.25" height="${rh*4}" fill="#000"/>`;
@@ -2690,29 +2819,29 @@ function labelSvg(b){
                   ["Sacchetti","PE-LD 04","Raccolta plastica"],
                   ["Protezioni","PE-LD 04","Raccolta plastica"]];
       rows.forEach((r,k)=>{
-        const yy=ty+rh*k+1.6, w=k===0?700:400;
+        const yy=ty+rh*k+1.15, w=k===0?700:400;
         g+=txt(r[0],4.5,yy,2.4,{w}); g+=txt(r[1],26.5,yy,2.4,{w}); g+=txt(r[2],44.5,yy,2.4,{w});
       });
       y+=SEC_H.IT; g+=rule(y);
     }
     if(S.showES){
-      g+=txt("RECICLA \u00b7 ES",3,y+2,2.6,{w:700,ls:0.1});
-      g+=txt("Caja: contenedor azul (papel y cart\u00f3n)",3,y+6.5,2.6,{});
-      g+=txt("Bolsas y protecciones: contenedor amarillo (envases)",3,y+10.5,2.6,{});
+      g+=txt("RECICLA \u00b7 ES",3,y+1.6,2.5,{w:700,ls:0.1});
+      g+=txt("Caja: contenedor azul (papel y cart\u00f3n)",3,y+5.1,2.5,{});
+      g+=txt("Bolsas y protecciones: contenedor amarillo (envases)",3,y+8.5,2.5,{});
       y+=SEC_H.ES; g+=rule(y);
     }
     idY=y+2;
   }
 
   /* ---- identity block (both variants) ---- */
-  g+=txt(b.code==="MB"?"Exercise mat / Tapis d\u2019exercice":fl?"Indoor bike frame / Cadre de v\u00e9lo d\u2019int\u00e9rieur":"Indoor training bike / V\u00e9lo d\u2019entra\u00eenement d\u2019int\u00e9rieur",3,idY,2.5,{w:600});
-  g+=txt(S.co+", "+S.ad1,3,idY+4.5,2.4,{});
-  g+=txt(S.ad2,3,idY+8,2.4,{});
-  g+=txt(S.contact,3,idY+11.5,2.4,{});
-  g+=txt(ref,3,H-8.5,2.2,{ls:0.1});
+  g+=txt(isMat?"Exercise mat / Tapis d\u2019exercice":fl?"Indoor bike frameset / Cadre de v\u00e9lo d\u2019int\u00e9rieur":"Indoor training bike / V\u00e9lo d\u2019entra\u00eenement d\u2019int\u00e9rieur",3,idY,2.5,{w:600});
+  g+=txt(S.co+", "+S.ad1,3,idY+4.4,2.4,{});
+  g+=txt(S.ad2,3,idY+7.7,2.4,{});
+  g+=txt(S.contact,3,idY+11,2.4,{});
+  g+=txt(ref,73,idY+11.1,2.1,{align:"end"});
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">`+
-    `<title>MUOV TB002 ${internal?"internal":"packaging sorting"} label \u2014 ${b.code} \u2014 ${boxSerial(b)}</title>`+
+    `<title>MUOV ${k.pn} ${internal?"internal":"packaging sorting"} label \u2014 ${b.code} \u2014 ${boxSerial(b)}</title>`+
     `<rect width="${W}" height="${H}" fill="#fff"/>${g}</svg>`;
 }
 
@@ -2721,12 +2850,18 @@ function labelSvg(b){
    ============================================================ */
 function paint(){
   const err=serialError(), fo=frameOrder();
-  $("#serPrev").textContent=serial();
-  $("#serPrev").style.color=err?"#ff6b6b":"";
+  const matOnly=S.order==="mat", k=sku();
+  $("#serPrev").textContent=matOnly?(serial()||"no serial"):serial();
+  $("#serPrev").style.color=err&&S.size&&S.colour?"#ff6b6b":"";
+  $("#serFields").style.display=matOnly?"none":""; $("#rowBatch").style.display=matOnly?"":"none";
   $("#rowFrame").style.display=fo?"":"none";
-  $("#fMin").disabled=fo&&!!S.ftype; $("#fMin").style.opacity=$("#fMin").disabled?".35":"";
-  $("#serHint").textContent=err||(fo&&S.ftype&&!S.manual.trim()?"Frame only: the type letter replaces the minor change digit.":"");
+  $("#fMin").disabled=fo; $("#fMin").style.opacity=fo?".35":"";
+  $("#serHint").textContent=err||(fo&&!S.manual.trim()?"Frameset: the type letter replaces the minor change digit.":"");
   $("#serHint").style.color=err?"#ff6b6b":"";
+  $$("#segOrder button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.order));
+  ["#rowSize","#rowColour","#rowMat"].forEach(q=>$(q).style.display=matOnly?"none":"");
+  $("#rowPaint").style.display=!matOnly&&S.colour==="Bespoke"?"":"none";
+  $("#skuHint").textContent=k?`${k.pn} \u00b7 ${k.gtin?"GTIN "+k.gtin:"bespoke: internal part number barcode, no GTIN"} \u00b7 ${setBoxes().length} box${setBoxes().length===1?"":"es"}`:"Choose the size and colour to set the barcode.";
   ["#bPdf","#bSvg","#bPrint"].forEach(q=>{ const e=$(q); if(e) e.disabled=!!err });
   const internal = S.variant==="internal";
   $$("#segVariant button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.variant));
@@ -2739,11 +2874,10 @@ function paint(){
   $("#tagSizes") && 0;
   $(".bartag").textContent = `${internal?S.refInt:S.ref} \u00b7 76 \u00d7 ${labelHeight()} mm \u00b7 ZEBRA`;
   paintLogo();
-  paintKit();
   $$("#segPaper button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.paper));
   $("#scaleRow").style.display = S.paper==="a4" ? "" : "none";
   applyPageSize();
-  const on=S.boxes.filter(b=>b.on);
+  const on=printBoxes();
   if(err){
     $("#sheet").innerHTML=`<div style="color:#ff6b6b;padding:40px;max-width:420px">${esc(err)}</div>`;
     $("#stMsg").textContent=err; save(); return;
@@ -2752,7 +2886,7 @@ function paint(){
     `<div class="lblwrap"><div class="lbl">${labelSvg(b)}</div>
      <div class="lblcap">${b.code} \u00b7 ${boxSerial(b)}</div></div>`).join("")
     || `<div style="color:#5d6773;padding:40px">No boxes selected.</div>`;
-  $("#stMsg").textContent=`${on.length} label${on.length===1?"":"s"} ready \u00b7 ${S.variant==="internal"?"INTERNAL":"full"} \u00b7 ${serial()}`;
+  $("#stMsg").textContent=`${on.length} label${on.length===1?"":"s"} ready \u00b7 ${S.variant==="internal"?"INTERNAL":"full"} \u00b7 ${serial()||k.pn}`;
   save();
 }
 const A4={w:210,h:297,m:10};
@@ -2782,7 +2916,7 @@ function applyPageSize(){
       (capped?" Capped at the largest size that fits A4.":"")+
       " In the print dialogue choose A4, scale 100%, headers off.";
   }else{
-    hint.textContent=`Driver set to 76 \u00d7 ${H} mm, 300 dpi, no scaling, no margins. Browser scale 100%, headers off.`;
+    hint.textContent=`Driver set to 76 \u00d7 ${H} mm, ${S.dpi} dpi, no scaling, no margins. Browser scale 100%, headers off.`;
   }
 }
 function paintLogo(){
@@ -2792,18 +2926,14 @@ function paintLogo(){
     : L.kind==="svg" ? `<svg viewBox="${L.vb}">${L.inner}</svg>`
     : `<img src="${L.href}" alt="">`;
 }
-function paintKit(){
-  const mb=S.boxes.find(b=>b.code==="MB"), kit=!!(mb&&mb.on)&&S.boxes.filter(b=>b.on).length===4;
-  $$("#segKit button").forEach(b=>b.classList.toggle("on",b.dataset.v===(kit?"kit":frameOrder()&&S.boxes.filter(b=>b.on).length===1?"frame":(baseOn()&&!(mb&&mb.on)?"bike":""))));
-}
 function paintBoxes(){
-  $("#boxRows").innerHTML=S.boxes.map((b,i)=>`
+  $("#boxRows").innerHTML=setBoxes().map(b=>{ const i=S.boxes.indexOf(b); return `
     <div class="boxrow">
-      <input value="${esc(b.code)}" data-b="${i}" data-k="code" maxlength="3">
+      <input value="${esc(b.code)}" data-b="${i}" data-k="code" maxlength="3" readonly>
       <input value="${esc(b.name)}" data-b="${i}" data-k="name">
       <input value="${esc(b.kg)}" data-b="${i}" data-k="kg">
       <div class="tick"><input type="checkbox" data-b="${i}" data-k="on" ${b.on?"checked":""}></div>
-    </div>`).join("");
+    </div>`}).join("");
   $$("#boxRows [data-b]").forEach(i=>i.oninput=()=>{
     const b=S.boxes[+i.dataset.b];
     b[i.dataset.k] = i.type==="checkbox" ? i.checked : i.value;
@@ -2813,8 +2943,8 @@ function paintBoxes(){
 function bind(){
   const yr=$("#fYear");
   yr.innerHTML=Object.entries(YEARS).map(([k,v])=>`<option value="${k}">${k} \u2014 ${v}</option>`).join("");
-  const map={fModel:"model",fYear:"year",fLoc:"loc",fMaj:"maj",fMin:"min",fSeq:"seq",fManual:"manual",fFrame:"ftype",
-             fQr:"qr",fQrInt:"qrInt",fEcc:"ecc",fGtin:"gtin",fCo:"co",fAd1:"ad1",fAd2:"ad2",fContact:"contact",
+  const map={fModel:"model",fYear:"year",fLoc:"loc",fMaj:"maj",fMin:"min",fSeq:"seq",fManual:"manual",fFrame:"ftype",fSize:"size",fColour:"colour",fPaint:"paint",fBatch:"batch",fDpi:"dpi",
+             fQr:"qr",fQrInt:"qrInt",fEcc:"ecc",fCo:"co",fAd1:"ad1",fAd2:"ad2",fContact:"contact",
              fRef:"ref",fRefInt:"refInt",fScale:"scale"};
   Object.entries(map).forEach(([id,k])=>{
     const el=$("#"+id); if(!el) return;
@@ -2822,9 +2952,8 @@ function bind(){
     el.oninput=()=>{ S[k]= el.type==="number" ? +el.value : el.value; paint() };
   });
   $$("#segVariant button").forEach(b=>b.onclick=()=>{ S.variant=b.dataset.v; paint() });
-  $$("#segKit button").forEach(btn=>btn.onclick=()=>{ const v=btn.dataset.v;
-    S.boxes.forEach((b,i)=>{ b.on = v==="frame" ? i===1 : (b.code==="MB" ? v==="kit" : true) });
-    if(v==="frame"&&!S.ftype){ S.ftype="R"; $("#fFrame").value="R" } paintBoxes(); paint() });
+  $$("#segOrder button").forEach(b=>b.onclick=()=>{ S.order=b.dataset.v; S.boxes.forEach(x=>x.on=true); paintBoxes(); paint() });
+  const tm=$("#tMat"); tm.checked=S.mat; tm.onchange=()=>{ S.mat=tm.checked; S.boxes[3].on=true; paintBoxes(); paint() };
   $$("#segPaper button").forEach(b=>b.onclick=()=>{ S.paper=b.dataset.v; paint() });
   ["FR","IT","ES"].forEach(k=>{ const c=$("#t"+k); c.checked=!!S["show"+k];
     c.onchange=()=>{ S["show"+k]=c.checked; paint() }; });
@@ -2916,17 +3045,17 @@ async function buildPdf(pages){
   return new Blob(parts,{type:"application/pdf"});
 }
 async function makePdf(){
-  const msg=$("#stMsg"), on=S.boxes.filter(b=>b.on);
+  const msg=$("#stMsg"), on=printBoxes();
   if(!on.length){ msg.textContent="No boxes selected."; return; }
   msg.textContent="Building PDF…";
   const H=labelHeight(), a4=S.paper==="a4", sc=a4?a4Scale():1, pages=[];
   for(const b of on){
-    const r=await rasterBits(await withFont(labelSvg(b)),W,H,600);
+    const r=await rasterBits(await withFont(labelSvg(b)),W,H,S.dpi==="203"?609.6:600);
     const w=W*sc,h=H*sc;
     pages.push(a4?{pw:210,ph:297,x:(210-w)/2,y:(297-h)/2,w,h,...r}:{pw:W,ph:H,x:0,y:0,w:W,h:H,...r});
   }
   const blob=await buildPdf(pages);
-  const name=`MUOV_${serial()}_${S.variant==="internal"?"internal":"sorting"}_labels_${a4?"A4":"76x"+H+"mm"}.pdf`;
+  const name=`MUOV_${sku().pn}${serial()?"_"+serial():""}_${S.variant==="internal"?"internal":"sorting"}_labels_${a4?"A4":"76x"+H+"mm"}.pdf`;
   const u=URL.createObjectURL(blob), a=document.createElement("a");
   a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),3000);
   msg.textContent=`Saved ${name} · ${on.length} page${on.length===1?"":"s"}`;
@@ -2934,7 +3063,7 @@ async function makePdf(){
 $("#bPdf").onclick=()=>makePdf().catch(e=>{$("#stMsg").textContent="PDF failed: "+e});
 $("#bReset").onclick=()=>{ if(confirm("Reset every setting to the defaults?")){ S=structuredClone(DEFAULTS); save(); bind(); paint(); } };
 $("#bSvg").onclick=()=>{
-  S.boxes.filter(b=>b.on).forEach(b=>{
+  printBoxes().forEach(b=>{
     const blob=new Blob([labelSvg(b)],{type:"image/svg+xml"});
     const u=URL.createObjectURL(blob), a=document.createElement("a");
     a.href=u; a.download=`MUOV_${boxSerial(b)}_${S.variant==="internal"?"internal":"sorting"}_label.svg`; a.click();
