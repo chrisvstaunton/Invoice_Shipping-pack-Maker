@@ -85,13 +85,13 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
 <body>
 <div id="app">
 <aside id="side">
-  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.8 · 15 Dec 2026</small></h1>
-  <div class="sub">MUOV bike · mat · bike + mat kit. Sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
+  <h1>Invoice_Shipping pack Maker <small style="font-weight:400;color:#888">v6.10 · 22 Dec 2026</small></h1>
+  <div class="sub">MUOV bike · frameset · mat · kits. Sale · demo · return. Fill in, check warnings, then Print → Save as PDF.</div>
 
   <fieldset>
     <legend>Shipment type</legend>
     <div class="seg" id="segMode"><button data-v="sale">Sale</button><button data-v="demo">Demo</button><button data-v="return">Return to UK</button><button data-v="test">Test – travels with me</button></div>
-    <div class="seg" id="segProd" style="margin-bottom:6px"><button data-v="bike">Bike</button><button data-v="mat">Mat only</button><button data-v="kit">Bike + mat kit</button></div>
+    <div class="seg" id="segProd" style="margin-bottom:6px"><button data-v="bike">Bike</button><button data-v="kit">Bike + mat</button><button data-v="frame">Frameset</button><button data-v="framekit">Frameset + mat</button><button data-v="mat">Mat only</button></div>
     <div class="seg not-test" id="segTrans"><button data-v="courier">Courier (DHL)</button><button data-v="van">Van – own delivery</button></div>
   </fieldset>
 
@@ -161,15 +161,22 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
   </fieldset>
 
   <fieldset class="not-mat">
-    <legend>Bikes</legend>
-    <label>Serial numbers (one per bike, one per line)</label><textarea id="serials" rows="2"></textarea>
+    <legend id="goodsLegend">Bikes</legend>
+    <label id="serialsLabel">Serial numbers (one per bike, one per line)</label><textarea id="serials" rows="2"></textarea>
     <div class="row">
       <div><label>Frame colour (optional)</label><input id="frame_colour"></div>
       <div><label>Condition</label><input id="condition"></div>
     </div>
     <div class="row">
-      <div><label>Unit value per bike</label><input id="unit_value" type="number" step="0.01"></div>
-      <div></div>
+      <div><label id="valueLabel">Unit value per bike</label><input id="unit_value" type="number" step="0.01"></div>
+      <div class="frame-show"><label>Frameset country of origin</label><input id="f_origin" placeholder="where the frameset is made"></div>
+    </div>
+    <div class="frame-show">
+      <div class="row"><div><label>Frameset size</label><select id="f_size"><option value="">Choose…</option><option>XS</option><option>S</option><option>R</option><option>M</option><option>L</option></select></div>
+      <div><label>Origin ISO code</label><input id="f_occ" maxlength="2" style="text-transform:uppercase"></div></div>
+      <div class="sub">Size M dated from 1 Jan 2027 fills in Vietnam; other sizes fill in United Kingdom. One size per invoice.</div>
+      <label class="chk"><input type="checkbox" id="f_pref"> Frameset on its own meets the UK preferential origin rule – print the origin statement</label>
+      <div class="sub">The bike's origin evidence covers the whole bike, not a frameset alone. Leave unticked unless you hold evidence for the frameset.</div>
     </div>
   </fieldset>
 
@@ -237,7 +244,7 @@ ul.b{margin:0 0 2mm;padding-left:5mm}ul.b li{margin:0 0 1pt}
     <label>How these rows are used</label>
     <select id="pkMode"><option value="per">Repeat these boxes for every bike</option><option value="once">List each box once (one row = one package)</option></select>
     <div class="row">
-      <div><label>Preset</label><select id="packPreset"><option value="cartons">3 cartons (courier)</option><option value="skid">Skid + accessory box (van)</option><option value="kit">4 cartons – bike + mat kit (courier)</option><option value="kitvan">Skid + accessory + mat box (van)</option><option value="mat">Mat carton(s)</option></select></div>
+      <div><label>Preset</label><select id="packPreset"><option value="cartons">3 cartons (courier)</option><option value="skid">Skid + accessory box (van)</option><option value="kit">4 cartons – bike + mat kit (courier)</option><option value="kitvan">Skid + accessory + mat box (van)</option><option value="frame">2 cartons – frameset + accessories</option><option value="framekit">3 cartons – frameset + mat</option><option value="mat">Mat carton(s)</option></select></div>
       <div style="display:flex;align-items:flex-end"><button class="btn sm" id="loadPreset">Load preset</button></div>
     </div>
     <table class="ed" id="pkTbl"><thead><tr><th style="width:84px">Select</th><th colspan="6">Box details</th><th></th></tr></thead><tbody></tbody></table>
@@ -302,7 +309,14 @@ const CO = {
   reg:"www.muov.bike/pages/regulatory-notices", dhl:"237914817",
   signName:"Chris Staunton", signTitle:"Director"
 };
-const PROD = {name:"MUOV Tilt Bike (TB002) – indoor smart exercise bicycle", short:"MUOV Tilt Bike", hs:"9506.91.10", origin:"United Kingdom"};
+const BIKE = {name:"MUOV Tilt Bike (TB002) – indoor smart exercise bicycle", short:"MUOV Tilt Bike", noun:"bike", kind:"indoor smart exercise bicycle", hs:"9506.91.10", origin:"United Kingdom", occ:"GB"};
+const FRAME = {name:"MUOV Tilt Bike frameset (TB002) – part of indoor smart exercise bicycle", short:"MUOV Tilt Bike frameset", noun:"frameset", kind:"part of indoor smart exercise bicycle", hs:"9506.91.10", origin:"", occ:""};
+let PROD = BIKE;   /* set in ctx() from the product selected */
+/* frameset origin by size, from the date given (Chris, 22 Dec 2026). */
+const UKF={from:"",origin:"United Kingdom",occ:"GB"};
+const FRAME_ORIGIN = {XS:UKF,S:UKF,R:UKF,L:UKF,M:{from:"2027-01-01",origin:"Vietnam",occ:"VN"}};
+const frameOrigin = (size,date)=>{const o=FRAME_ORIGIN[size];return o&&date>=o.from?o:null};
+const isFrame = p=>p==="frame"||p==="framekit", isKit = p=>p==="kit"||p==="framekit";
 const MAT = {desc:"Floor mat accessory for MUOV bike – PVC/PU composite, 1950 × 1000 mm", short:"MUOV bike floor mat", hs:"9506.91.10", origin:"China", occ:"CN", batch:"MAT-2026-0001", value:23, net:3.6};
 const MAT_BOX = {c:"MUOV bike floor mat (rolled, in carton)",s:false,m:true,l:100,w:15,h:15,n:3.6,g:4.2};
 const VAT_RATES = {AT:20,BE:21,BG:20,HR:25,CY:19,CZ:21,DK:25,EE:24,FI:25.5,FR:20,DE:19,GR:24,HU:27,IE:23,IT:22,LV:21,LT:21,LU:17,MT:18,NL:21,PL:23,PT:23,RO:21,SK:23,SI:22,ES:21,SE:25,MC:20,CH:8.1,LI:8.1,GB:20,ZA:15,AE:5};
@@ -318,6 +332,11 @@ const PRESETS = {
 PRESETS.kit = PRESETS.cartons.concat([MAT_BOX]);
 PRESETS.kitvan = PRESETS.skid.concat([MAT_BOX]);
 PRESETS.mat = [MAT_BOX];
+PRESETS.frame = [
+    {c:"MUOV Tilt Bike frameset – frame box",s:true,l:100,w:12,h:80,n:7,g:8},
+    {c:"Accessory box (frameset accessories)",s:false,l:38,w:50,h:32,n:5,g:6}];
+PRESETS.framekit = PRESETS.frame.concat([MAT_BOX]);
+const presetFor = (p,t)=>p==="mat"||isFrame(p)?p:p==="kit"?(t==="van"?"kitvan":"kit"):(t==="van"?"skid":"cartons");
 const BUILTIN_CON = {
   "veloroo":{name:"Veloroo UG (haftungsbeschränkt)",attention:"Oskar Brailsford",address:["Chausseestraße 124","10115 Berlin","Germany"],country:"Germany",cc:"DE",phone:"+49 32 221094664",ids:[["EORI","DE928542268137334"],["USt-IdNr","DE359262821"]],type:"business",dhl:""},
   "veloroo-sheffield":{name:"VELOROO Sheffield",attention:"Richard Hudson",address:["87 Fitzwilliam Street","Sheffield","S1 4JP","United Kingdom"],country:"United Kingdom",cc:"GB",phone:"",ids:[],type:"business",dhl:""},
@@ -391,7 +410,7 @@ function pkRow(p){
   const on=p.on!==false;
   tr.className="pkr"+(on?"":" pkoff");tr.dataset.m=p.m?"1":"";
   tr.innerHTML=`<td class="pk1"><label class="chk" style="margin:0"><input class="pon" type="checkbox" ${on?"checked":""}> Ship</label>
-     <label class="chk" style="margin:0"><input class="ps" type="checkbox" ${p.s?"checked":""}> Bike S/N</label></td>
+     <label class="chk" style="margin:0"><input class="ps" type="checkbox" ${p.s?"checked":""}> Serial</label></td>
    <td colspan="6"><input class="pc" value="${esc(p.c)}" placeholder="Contents">
      <input class="pr" value="${esc(p.r||"")}" placeholder="Own serial / ref for this box (optional, comma per bike)" style="margin-top:3px">
      <div class="pkdims">`+
@@ -418,13 +437,14 @@ function readCon(){
 }
 function state(){
   const S={mode,trans,prod,
+    frame:{size:$("f_size").value,origin:$("f_origin").value.trim(),occ:$("f_occ").value.trim().toUpperCase(),pref:$("f_pref").checked},
     mat:{qty:parseInt($("m_qty").value,10)||0,batch:$("m_batch").value.trim(),value:parseFloat($("m_value").value)||0,hs:$("m_hs").value.trim(),origin:$("m_origin").value.trim(),occ:$("m_occ").value.trim().toUpperCase(),desc:$("m_desc").value.trim(),per:Math.max(1,parseInt($("m_per").value,10)||1)},
     vat:{on:$("vat_on").checked,kind:$("vat_kind").value,rate:$("vat_rate").value===""?null:parseFloat($("vat_rate").value),amt:$("vat_amt").value===""?null:parseFloat($("vat_amt").value),payer:$("vat_payer").value,sheet:$("vat_sheet").checked},
     doc_number:$("doc_number").value.trim(),date:$("date").value,sales_invoice_ref:$("sales_invoice_ref").value.trim(),payment_status:$("payment_status").value,
     con:readCon(),conKey:$("conSel").value,
     pickup:{name:$("pk_name").value.trim(),attention:$("pk_attention").value.trim(),address:lines($("pk_address").value),country:$("pk_country").value.trim(),cc:$("pk_cc").value.trim().toUpperCase()},
     orig_ref:$("orig_ref").value.trim(),orig_mrn:$("orig_mrn").value.trim(),
-    serials:lines($("serials").value),frame_colour:$("frame_colour").value.trim(),condition:$("condition").value.trim(),
+    serials:lines($("serials").value).map(x=>x.toUpperCase()),frame_colour:$("frame_colour").value.trim(),condition:$("condition").value.trim(),
     unit_value:parseFloat($("unit_value").value)||0,currency:$("currency").value,
     extra:[...$("extraTbl").tBodies[0].rows].map(r=>({d:r.querySelector(".xd").value.trim(),q:parseFloat(r.querySelector(".xq").value)||1,v:parseFloat(r.querySelector(".xv").value)||0})).filter(x=>x.d),
     incoterm:$("incoterm").value,incoterm_place:$("incoterm_place").value.trim(),duties:$("duties").value,carrier:$("carrier").value.trim(),
@@ -440,7 +460,7 @@ function state(){
 }
 function applyState(S){
   mode=S.mode||"sale";trans=S.trans||"courier";prod=S.prod||"bike";setSeg("segMode",mode);setSeg("segTrans",trans);setSeg("segProd",prod);
-  const m=Object.assign({qty:prod==="bike"?0:1,batch:MAT.batch,value:MAT.value,hs:MAT.hs,origin:MAT.origin,occ:MAT.occ,desc:MAT.desc},S.mat||{});
+  const m=Object.assign({qty:prod==="bike"||prod==="frame"?0:1,batch:MAT.batch,value:MAT.value,hs:MAT.hs,origin:MAT.origin,occ:MAT.occ,desc:MAT.desc},S.mat||{});
   if(m.hs==="3918.10.90")m.hs=MAT.hs;if(+m.value===60)m.value=MAT.value;if(/^MUOV exercise floor mat/.test(m.desc||""))m.desc=MAT.desc;if(m.hs==="9506.91")m.hs=MAT.hs;
   $("m_qty").value=m.qty;$("m_batch").value=m.batch;$("m_value").value=m.value;$("m_hs").value=m.hs;$("m_origin").value=m.origin;$("m_occ").value=m.occ;$("m_desc").value=m.desc;$("m_per").value=m.per||1;
   const vt=S.vat||{};$("vat_on").checked=!!vt.on;$("vat_kind").value=vt.kind||"import";$("vat_rate").value=vt.rate??"";$("vat_amt").value=vt.amt??"";$("vat_payer").value=vt.payer||"shipper";$("vat_sheet").checked=vt.sheet!==false;
@@ -453,6 +473,7 @@ function applyState(S){
   const p=S.pickup||{};set("pk_name",p.name||"Muoverti Limited");set("pk_attention",p.attention);$("pk_address").value=(p.address||[]).join("\n");set("pk_country",p.country);set("pk_cc",p.cc);
   set("orig_ref",S.orig_ref);set("orig_mrn",S.orig_mrn);
   $("serials").value=(S.serials||[]).join("\n");set("frame_colour",S.frame_colour);set("condition",S.condition);
+  const fr=S.frame||{};$("f_size").value=fr.size||"";set("f_origin",fr.origin);set("f_occ",fr.occ);$("f_pref").checked=!!fr.pref;
   set("unit_value",S.unit_value);$("currency").value=S.currency||"GBP";
   $("extraTbl").tBodies[0].innerHTML="";(S.extra||[]).forEach(extraRow);
   $("incoterm").value=S.incoterm||"DDP";set("incoterm_place",S.incoterm_place);$("duties").value=S.duties||"shipper";set("carrier",S.carrier);
@@ -496,7 +517,9 @@ function ctx(S){
   const fc=/^(n\/?a|none|-)$/i.test(S.frame_colour)?"":S.frame_colour;S.frame_colour=fc;
   const colour=S.frame_colour?` with ${S.frame_colour} frame`:"";
   const one=S.pk.map(x=>Object.assign({},x,{c:x.c.replace("{colour}",colour)}));
-  const matOnly=S.prod==="mat", kit=S.prod==="kit", hasMat=S.prod!=="bike";
+  const matOnly=S.prod==="mat", kit=isKit(S.prod), hasMat=matOnly||kit, frame=isFrame(S.prod);
+  PROD=frame?Object.assign({},FRAME,{origin:S.frame.origin,occ:S.frame.occ}):BIKE;
+  const pref=!matOnly&&(!frame||S.frame.pref);
   if(matOnly)S.serials=[];
   const mq=hasMat?S.mat.qty:0;
   const pk=[];const bikes=S.pkMode==="once"?1:Math.max(1,matOnly?mq:S.serials.length);let snIdx=0;
@@ -524,7 +547,7 @@ function ctx(S){
   const regime=EU.has(destCC)?"TCA":CHL.has(destCC)?"UKCH":null;
   const matPk=pk.filter(x=>x.m).reduce((a,x)=>a+(x.mats||1),0);
   return {S,ret,test,van:!test&&S.trans==="van",sender,recv,destCC,destCountry,pk,qty,total,expected,gross,net,regime,
-    matOnly,kit,hasMat,mq,matPk,vatCC,vatRate,vatAmt,goods};
+    matOnly,kit,hasMat,frame,pref,mq,matPk,vatCC,vatRate,vatAmt,goods};
 }
 function checks(k){
   const S=k.S,E=[],W=[];
@@ -539,13 +562,24 @@ function checks(k){
     if(!S.mat.occ||S.mat.occ.length!==2)E.push("Mat origin ISO code missing");
     if(k.matPk&&S.pkMode!=="once"&&k.matPk!==S.mat.qty)W.push(`${k.matPk} mat carton(s) for ${S.mat.qty} mat(s) – one mat per carton expected`);
     if(!k.matPk)W.push("No mat carton in the package list – load the mat or kit preset");
-    if(k.kit&&S.mat.qty!==S.serials.length)W.push(`Kit: ${S.serials.length} bike(s) but ${S.mat.qty} mat(s)`);
-  }else if(k.matPk)W.push("Mat carton in packages but product is Bike – switch to Bike + mat kit");
+    if(k.kit&&S.mat.qty!==S.serials.length)W.push(`Kit: ${S.serials.length} ${PROD.noun}(s) but ${S.mat.qty} mat(s)`);
+  }else if(k.matPk)W.push(`Mat carton in packages but product is ${k.frame?"Frameset – switch to Frameset + mat":"Bike – switch to Bike + mat"}`);
   if(k.vatAmt&&S.vat.on&&S.vat.kind==="uk"&&mode!=="return")W.push("UK VAT on an export – exports are normally zero-rated; check");
   if(S.vat.on&&!k.vatRate&&S.vat.amt==null)W.push("VAT on but rate is 0 – enter a rate or amount");
-  S.serials.forEach(sn=>{if(!/^\d+$/.test(sn))E.push(`Serial not numeric: ${sn}`);else if(sn.length!==10&&sn.length!==11)W.push(`Serial ${sn} has ${sn.length} digits – check bike label`)});
+  if(k.frame){
+    const fo=frameOrigin(S.frame.size,S.date);
+    if(!S.frame.size)E.push("Frameset size missing");
+    if(fo&&S.frame.occ&&S.frame.occ!==fo.occ)W.push(`Size ${S.frame.size} framesets${fo.from?" from "+fdate(fo.from):""} are ${fo.origin} origin – check the origin entered`);
+    if(!S.frame.origin)E.push("Frameset country of origin missing");
+    if(!S.frame.occ||S.frame.occ.length!==2)E.push("Frameset origin ISO code missing");
+    if(S.frame.pref&&S.frame.occ&&S.frame.occ!=="GB")E.push("UK preferential origin ticked but the frameset origin is not GB");
+    if(k.pk.some(x=>/main box|base box|transport skid/i.test(x.c)))E.push("Bike base box in the packages but product is Frameset – load the frameset preset");
+  }
+  S.serials.forEach(sn=>{if(k.frame){if(!/^\d{5}[RMTD]\d{5}$/.test(sn))E.push(`${sn} is not a frameset serial – expected e.g. 16201R00117 (letter R, M, T or D)`)}
+    else if(/^\d{5}[RMTD]\d{5}$/.test(sn))E.push(`${sn} is a frameset serial – choose Frameset, or enter the bike serial`);
+    else if(!/^\d+$/.test(sn))E.push(`Serial not numeric: ${sn}`);else if(sn.length!==10&&sn.length!==11)W.push(`Serial ${sn} has ${sn.length} digits – check bike label`)});
   if(new Set(S.serials).size!==S.serials.length)E.push("Duplicate serial numbers");
-  if(!k.matOnly&&!S.unit_value)E.push("Bike unit value missing");
+  if(!k.matOnly&&!S.unit_value)E.push(k.frame?"Frameset unit value missing":"Bike unit value missing");
   if(!S.incoterm_place&&S.mode!=="test")E.push("Incoterm place missing");
   if(issued.includes(S.doc_number)&&!S._loaded)W.push(`${S.doc_number} already issued – use Next number unless re-printing`);
   if(S.mode==="sale"&&!S.sales_invoice_ref)E.push("Sale needs the Xero sales invoice number");
@@ -584,9 +618,9 @@ function checks(k){
   if(S.mode!=="test"&&S.incoterm==="DAP"&&S.duties==="shipper")W.push("DAP but duties paid by shipper – did you mean DDP?");
   if(!k.pk.length)E.push("No boxes selected to ship");
   if(S.pkMode!=="once"&&S.serials.length>1&&S.pk.some(x=>x.on!==false&&S.serials.includes((x.r||"").trim())))
-    W.push("Rows look like one per bike, but they're being repeated per bike – set Packages to 'List each box once'");
+    W.push("Rows look like one per unit, but they're being repeated per unit – set Packages to 'List each box once'");
   k.pk.forEach((x,i)=>{if(x.n>x.g)E.push(`Box ${i+1}: net weight more than gross`);if(!x.c.trim())E.push(`Box ${i+1}: contents missing`)});
-  if(k.pk.length&&!k.pk.some(x=>x.sn)&&S.serials.length&&!k.matOnly)W.push("No box carries the bike serial – tick 'Bike S/N' on the main box");
+  if(k.pk.length&&!k.pk.some(x=>x.sn)&&S.serials.length&&!k.matOnly)W.push(k.frame?"No box carries the frameset serial – tick 'Serial' on the frame box":"No box carries the bike serial – tick 'Serial' on the main box");
   if(k.net>k.gross)E.push("Net weight is more than gross weight");
   if(!S.weighed)W.push(`Preset weights used (${g(k.gross)} kg gross) – weigh and tick "Weighed"`);
   if(k.van){
@@ -619,12 +653,12 @@ function sig(k,withDate=true){
 function goodsPhrase(k){
   const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
   if(k.matOnly)return pl(k.mq,MAT.short);
-  if(k.kit)return `${pl(k.qty,"MUOV Tilt Bike")} with ${pl(k.mq,"exercise mat")}`;
-  return pl(k.qty,"MUOV Tilt Bike");
+  if(k.kit)return `${pl(k.qty,PROD.short)} with ${pl(k.mq,"exercise mat")}`;
+  return pl(k.qty,PROD.short);
 }
 function originText(k){
   if(k.matOnly)return k.S.mat.origin;
-  if(k.kit)return `${PROD.origin} (bike); ${k.S.mat.origin} (exercise mat)`;
+  if(k.kit)return `${PROD.origin} (${PROD.noun}); ${k.S.mat.origin} (exercise mat)`;
   return PROD.origin;
 }
 function vatRows(k,cols){
@@ -659,8 +693,8 @@ function invoicePage(k){
   h+=kv(p);
   let rows="",item=0,matItem=0;
   if(!k.matOnly){
-    const d=[PROD.name];if(S.frame_colour)d.push(S.frame_colour+" frame");if(S.condition)d.push(S.condition);
-    d.push("Serial No. "+S.serials.join(", "));if(k.kit)d.push("Country of origin: "+PROD.origin);if(ret)d.push(`Packed in ${k.pk.length} packages`);
+    const d=[PROD.name];if(k.frame&&S.frame.size)d.push("Size "+S.frame.size);if(S.frame_colour)d.push(S.frame_colour+(k.frame?"":" frame"));if(S.condition)d.push(S.condition);
+    d.push("Serial No. "+S.serials.join(", "));if(k.kit||k.frame)d.push("Country of origin: "+PROD.origin+(k.frame?` (${PROD.occ})`:""));if(ret)d.push(`Packed in ${k.pk.length} packages`);
     rows+=`<tr><td>${++item}</td><td>${d.map(esc).join("<br>")}</td><td>${PROD.hs}</td><td class="n">${k.qty}</td><td class="n">${money(S.unit_value)}</td><td class="n">${money(k.qty*S.unit_value)}</td></tr>`;
   }
   if(k.hasMat){
@@ -682,19 +716,21 @@ function invoicePage(k){
   else if(S.mode==="demo"){h+=`<p><b>NO COMMERCIAL TRANSACTION – NO PAYMENT DUE. Commercial amount payable: ${cur} 0.00.</b></p><p>Goods supplied free of charge as ${k.matOnly?"demonstration goods":"a demonstration unit"}. Value stated is for customs purposes only.</p>`}
   if(test){
     h+=`<div class="h2">TEMPORARY EXPORT – STATEMENT</div>
-    <p>These goods are of United Kingdom origin and are owned by ${CO.legal}. They are being taken out of the UK temporarily by ${esc(t.traveller)} as professional test equipment for ${esc((t.purpose||"testing").toLowerCase())}. They will stay in the traveller's possession and control, will not be sold, hired or given away, and will be returned to the United Kingdom in the same state by ${fdate(t.back)}.</p>
+    <p>These goods are of ${esc(k.matOnly?S.mat.origin:k.frame?PROD.origin:"United Kingdom")} origin and are owned by ${CO.legal}. They are being taken out of the UK temporarily by ${esc(t.traveller)} as professional test equipment for ${esc((t.purpose||"testing").toLowerCase())}. They will stay in the traveller's possession and control, will not be sold, hired or given away, and will be returned to the United Kingdom in the same state by ${fdate(t.back)}.</p>
     ${(t.ta||t.rgr||t.carnet)?`<ul class="b">${t.ta?`<li>At destination: temporary admission with relief from import duty and taxes is requested.</li>`:""}
     ${t.rgr?`<li>On return to Great Britain: Returned Goods Relief is claimed, quoting this document${t.expref?" and UK export declaration "+esc(t.expref):""}.</li>`:""}
     ${t.carnet?`<li>These goods are also covered by ATA Carnet no. ${esc(t.carnet)}.</li>`:""}</ul>`:""}`;
   }else if(ret){
     h+=`<div class="h2">CUSTOMS DECLARATION – RETURNED GOODS RELIEF (RGR)</div>
-    <p>These goods are of United Kingdom origin, were previously exported from the UK, and are being returned to the manufacturer in an unaltered state. There is no sale and no change of ownership. The consignor and consignee are the same legal entity (${CO.legal}). Returned Goods Relief (RGR) is claimed on import into Great Britain.</p>
+    <p>These goods are of ${esc(k.matOnly?S.mat.origin:k.frame?PROD.origin:"United Kingdom")} origin, were previously exported from the UK, and are being returned to the manufacturer in an unaltered state. There is no sale and no change of ownership. The consignor and consignee are the same legal entity (${CO.legal}). Returned Goods Relief (RGR) is claimed on import into Great Britain.</p>
     <p><b>Instructions to import customs agent (GB):</b></p><ul class="b">
     <li>Declare under CDS Procedure Code 6110 with Additional Procedure Code F05 (relief from import duty and import VAT under RGR).</li>
     <li>Quote the original UK export declaration MRN in DE 2/1 where available. If not available, original export invoice ${esc(S.orig_ref||"–")} and transport documents are held as alternative evidence of prior export.</li>
     <li>Import under ${CO.legal}, EORI ${CO.eori}; apply Postponed VAT Accounting (PVA) if RGR is not applied at clearance.</li></ul>`;
   }else if(k.regime&&k.matOnly){
     h+=`<p class="it">No statement on origin: the goods are of ${esc(S.mat.origin)} origin, not UK preferential origin.</p>`;
+  }else if(k.regime&&!k.pref){
+    h+=`<p class="it">No statement on origin: no preferential origin is claimed for these goods.</p>`;
   }else if(k.regime==="TCA"){
     h+=`<div class="h2">STATEMENT ON ORIGIN (UK–EU Trade and Cooperation Agreement, Annex ORIG-4)</div>
     <p>The exporter of the products covered by this document (Exporter Reference No. ${CO.eori}) declares that, except where otherwise clearly indicated, these products are of UK preferential origin.${k.kit?` Item ${matItem} (exercise mat) is of ${esc(S.mat.origin)} origin and is not covered by this statement.`:""}</p><p>${CO.town}, ${fdate(S.date)} &nbsp; ${CO.legal}</p>`;
@@ -704,7 +740,7 @@ function invoicePage(k){
   }
   h+=`<div class="h2">${ret?"DECLARATION":"EXPORTER'S DECLARATION"}</div>`;
   h+=(ret||test)?`<p>I declare that the information given above is true and correct, that the goods described are as stated, and that the values shown are for customs purposes only.</p>`
-        :`<p>The undersigned declares that the information contained in this invoice is true and correct, and that the goods described are of ${k.matOnly?esc(S.mat.origin):"United Kingdom"} origin unless otherwise clearly indicated.</p>`;
+        :`<p>The undersigned declares that the information contained in this invoice is true and correct, and that the goods described are of ${k.matOnly?esc(S.mat.origin):esc(PROD.origin)} origin unless otherwise clearly indicated.</p>`;
   return h+sig(k);
 }
 function packingPage(k){
@@ -718,8 +754,8 @@ function packingPage(k){
     <tr class="tot"><td></td><td>TOTAL</td><td class="n">${k.pk.length}</td><td class="n">${g(k.net)}</td><td class="n">${g(k.gross)}</td><td></td></tr></table>`;
   const bt=S.mat.batch?`, batch ${esc(S.mat.batch)}`:"";
   if(k.matOnly)h+=`<p>${k.pk.length} package${k.pk.length===1?"":"s"} containing ${esc(goodsPhrase(k))}${bt}.</p>`;
-  else if(k.pk.length>=k.expected)h+=`<p>All ${k.pk.length} packages together constitute ${k.qty} complete MUOV Tilt Bike${k.kit?" kit":""}${k.qty>1?"s":""}${k.kit?` (bike + exercise mat${bt})`:""}, Serial No. ${esc(S.serials.join(", "))}.</p>`;
-  else h+=`<p>Part shipment: ${k.pk.length} of ${k.expected} packages for MUOV Tilt Bike${k.kit?" kit":""} Serial No. ${esc(S.serials.join(", "))}.</p>`;
+  else if(k.pk.length>=k.expected)h+=`<p>All ${k.pk.length} packages together constitute ${k.qty} complete ${PROD.short}${k.kit?" kit":""}${k.qty>1?"s":""}${k.kit?` (${PROD.noun} + exercise mat${bt})`:""}, Serial No. ${esc(S.serials.join(", "))}.</p>`;
+  else h+=`<p>Part shipment: ${k.pk.length} of ${k.expected} packages for ${PROD.short}${k.kit?" kit":""} Serial No. ${esc(S.serials.join(", "))}.</p>`;
   const n=[];
   if(k.test){n.push(`Goods carried by ${S.test.traveller} (${S.test.method}) and kept in their possession throughout.`);
     if(S.test.route)n.push("Route: "+S.test.route);n.push(`Returning to the UK by ${fdate(S.test.back)}.`);}
@@ -735,7 +771,7 @@ function vanLetterPage(k){
   const S=k.S,v=S.van;
   let h=hd("TO WHOM IT MAY CONCERN");
   h+=kv([["Date",fdate(S.date)],["Ref",S.doc_number]]);
-  h+=`<p style="margin-top:4mm">This letter accompanies the movement of ${esc(goodsPhrase(k))}${k.matOnly?(S.mat.batch?` (batch ${esc(S.mat.batch)})`:""):` (indoor smart exercise bicycle, Serial No. ${esc(S.serials.join(", "))})`} from the United Kingdom to ${esc(k.destCountry)}.</p>
+  h+=`<p style="margin-top:4mm">This letter accompanies the movement of ${esc(goodsPhrase(k))}${k.matOnly?(S.mat.batch?` (batch ${esc(S.mat.batch)})`:""):` (${PROD.kind}, Serial No. ${esc(S.serials.join(", "))})`} from the United Kingdom to ${esc(k.destCountry)}.</p>
   <p>The goods are being transported personally by the undersigned, a director of ${CO.legal}, for direct delivery and installation at the consignee's address: ${esc(S.con.address.join(", "))}. The goods are travelling directly from the exporter's premises in ${CO.town}, UK. No transfer of title occurs at any border.</p>
   <p>${S.mode==="sale"?"This shipment relates to a commercial sale to the named consignee.":"This is a permanent placement of a demonstration unit. There is no commercial sale; the value declared is for customs purposes only."}</p>`;
   let r=`<tr><td>Commercial Invoice ${esc(S.doc_number)}</td><td>${S.mode==="sale"?"invoice":"declared"} value ${S.currency} ${money(k.total)}</td></tr><tr><td>Packing List</td><td>${esc(S.doc_number)}</td></tr>`;
@@ -777,10 +813,10 @@ function customerLetterPage(k){
   h+=`<p style="margin-top:4mm">Dear ${esc(first)},</p>`;
   const what=k.matOnly?goodsPhrase(k):k.kit?`${PROD.short} kit`:PROD.short;
   h+=S.mode==="sale"?`<p>Thank you for your order. This letter accompanies the delivery of your ${esc(what)} under sales invoice ${esc(S.sales_invoice_ref)}.</p>`
-                    :`<p>Thank you for hosting ${k.matOnly?esc(what)+" for demonstration":`a ${esc(what)} demonstration unit`}. This letter summarises the delivery.</p>`;
+                    :`<p>Thank you for hosting ${k.matOnly?esc(what)+" for demonstration":`a ${esc(what)} ${k.frame?"for demonstration":"demonstration unit"}`}. This letter summarises the delivery.</p>`;
   const rows=(k.matOnly?[["Item",`${S.mat.desc} × ${S.mat.qty}`],["Batch",S.mat.batch]]
     :[["Item",PROD.name+(k.kit?` + ${S.mat.desc} × ${S.mat.qty}`:"")],["Serial No.",S.serials.join(", ")]]).concat([["Shipped as",`${k.pk.length} packages, ${g(k.gross)} kg gross`],["Carrier",S.carrier],
-    ["Incoterms",`${S.incoterm} ${S.incoterm_place}`],["Customs documents",`Commercial invoice and packing list ${S.doc_number}`]].concat(k.matOnly?[]:[["Declarations of Conformity",CO.reg]]));
+    ["Incoterms",`${S.incoterm} ${S.incoterm_place}`],["Customs documents",`Commercial invoice and packing list ${S.doc_number}`]].concat(k.matOnly||k.frame?[]:[["Declarations of Conformity",CO.reg]]));
   h+=`<table>${rows.map(r=>`<tr><td style="width:30%"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
   lines(S.letter_notes).forEach(l=>h+=`<p>${esc(l)}</p>`);
   h+=`<p style="margin-top:4mm">Kind regards,</p>`;
@@ -790,7 +826,7 @@ function travellerLetterPage(k){
   const S=k.S,t=S.test;
   let h=hd("TO WHOM IT MAY CONCERN","Temporary export of test equipment – goods travel with the named person");
   h+=kv([["Date",fdate(S.date)],["Ref",S.doc_number]]);
-  h+=`<p style="margin-top:4mm">This letter confirms that <b>${esc(t.traveller)}</b>${t.role?", "+esc(t.role)+",":""} is carrying ${esc(goodsPhrase(k))} (${k.matOnly?"HS "+esc(S.mat.hs):"indoor smart exercise bicycle, HS "+PROD.hs}) on behalf of ${CO.legal}.</p>
+  h+=`<p style="margin-top:4mm">This letter confirms that <b>${esc(t.traveller)}</b>${t.role?", "+esc(t.role)+",":""} is carrying ${esc(goodsPhrase(k))} (${k.matOnly?"HS "+esc(S.mat.hs):PROD.kind+", HS "+PROD.hs}) on behalf of ${CO.legal}.</p>
   <table>${[k.matOnly?["Batch",S.mat.batch]:["Serial No.",S.serials.join(", ")],["Packed as",`${k.pk.length} package${k.pk.length===1?"":"s"}, ${g(k.gross)} kg gross`],
     ["Value for customs",`${S.currency} ${money(k.total)} (no sale, no payment)`],["Purpose",t.purpose],["Destination",[t.venue].concat(t.address).filter(Boolean).join(", ")||t.country],
     ["Travelling by",t.method]].concat(t.route?[["Route",t.route]]:[]).concat([["Leaves UK",fdate(t.out)],["Returns to UK by",fdate(t.back)]])
@@ -831,11 +867,11 @@ function checklistPage(k,ch){
   const S=k.S,c=S.con,L=[];
   const sec=(t,items)=>{if(items.length)L.push(`<div class="h2">${t}</div><ul class="b">${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`)};
   sec("❌ Must fix",ch.E);sec("⚠️ Check",ch.W);
-  sec("Before sealing",["Serial on bike label matches documents","Weigh and measure each package; update the table","Sign invoice and packing list; 3 printed copies; one set in package 1"]);
+  sec("Before sealing",[k.matOnly?"Batch on mat label matches documents":`Serial on ${PROD.noun} label matches documents`,"Weigh and measure each package; update the table","Sign invoice and packing list; 3 printed copies; one set in package 1"]);
   if(!k.van&&!k.ret&&!k.test){
     const ids=c.ids.map(x=>x[0]+" "+x[1]).join(", ")||"MISSING – ask consignee";
     sec("MyDHL+",[`Shipper EORI ${CO.eori}`,`Receiver ID: ${ids}${c.dhl?` (DHL ID type ${c.dhl})`:""}`,"Customs: 'Use my own invoice' – upload this PDF",
-      `Invoice no. ${S.doc_number}`+(k.matOnly?"":` · bike HS ${PROD.hs} · origin GB`)+(k.hasMat?` · mat HS ${S.mat.hs} · origin ${S.mat.occ}`:""),`Export reason: ${S.mode==="sale"?"Commercial / sale":"Permanent, demo goods, no sale (not Gift, not Sample)"}`,
+      `Invoice no. ${S.doc_number}`+(k.matOnly?"":` · ${PROD.noun} HS ${PROD.hs} · origin ${PROD.occ}`)+(k.hasMat?` · mat HS ${S.mat.hs} · origin ${S.mat.occ}`:""),`Export reason: ${S.mode==="sale"?"Commercial / sale":"Permanent, demo goods, no sale (not Gift, not Sample)"}`,
       `Duties & taxes: ${S.duties==="shipper"?"Shipper (DTP), account "+CO.dhl:"Receiver"}`,"Additional customs documents: none – remove empty row","Tick DHL export declaration service (lodges UK CDS export)"]);
   }
   if(k.ret)sec("Return booking (MyDHL+, collection abroad)",["Book on MyDHL+, not the UK parcel site","Tick DHL export declaration service for the origin country",`Importer: ${CO.legal}, EORI ${CO.eori}`,"Upload proforma PDF; ask DHL clearance to apply 6110 / F05"]);
@@ -862,16 +898,17 @@ function checklistPage(k,ch){
         "Show this pack: letter, invoice, packing list",
         "Customs may ask for a deposit or guarantee – take a card",
         "Keep whatever document or stamp customs gives you"]);
-      sec(`Leaving ${t.country||"destination"}`,["Present the bikes to customs to close the temporary admission","Keep proof the goods left – stamp or document"]);
+      sec(`Leaving ${t.country||"destination"}`,["Present the goods to customs to close the temporary admission","Keep proof the goods left – stamp or document"]);
     }
-    sec("Back in the UK",["Red channel / declare the goods as returned goods","Claim Returned Goods Relief: show this pack and the export proof","Bikes must come back unaltered and by "+fdate(t.back)]);
-    sec("Travel",["Check the airline/train oversize and weight limits for each box","Serials on bikes must match these documents","Carry the pack in hand luggage, not in the boxes"]);
+    sec("Back in the UK",["Red channel / declare the goods as returned goods","Claim Returned Goods Relief: show this pack and the export proof","Goods must come back unaltered and by "+fdate(t.back)]);
+    sec("Travel",["Check the airline/train oversize and weight limits for each box","Serials on the goods must match these documents","Carry the pack in hand luggage, not in the boxes"]);
     sec("Note",["Rules vary by country – confirm with HMRC or a customs agent before you go"]);
   }
   if(!k.ret&&!k.test){
     const it=[k.regime?`Statement on origin printed (${k.regime}) – 0% duty`:"No UK preference statement for this country – check local origin needs"];
     if(!EU.has(k.destCC)&&!CHL.has(k.destCC))it.push("Ask consignee about local approvals checked at import (radio, electrical)");
     if(k.hasMat&&k.regime)it.push(`Mat (${S.mat.occ} origin): no UK preference – EU duty is charged on the mat line`);
+    if(k.frame&&k.regime&&!k.pref)it[0]="No statement on origin printed – duty may be charged on the frameset line";
     if(k.matOnly&&k.regime)it[0]="No statement on origin printed – mat is not UK origin";
     sec("Origin",it);
   }
@@ -894,7 +931,10 @@ function render(){
   document.querySelectorAll(".not-test").forEach(e=>{if(mode==="test")e.classList.add("hide")});
   $("segTrans").classList.toggle("hide",mode==="test");
   document.querySelectorAll(".not-mat").forEach(e=>e.classList.toggle("hide",prod==="mat"));
-  document.querySelectorAll(".mat-show").forEach(e=>e.classList.toggle("hide",prod==="bike"));
+  document.querySelectorAll(".mat-show").forEach(e=>e.classList.toggle("hide",prod==="bike"||prod==="frame"));
+  document.querySelectorAll(".frame-show").forEach(e=>e.classList.toggle("hide",!isFrame(prod)));
+  const nn=isFrame(prod)?"frameset":"bike";$("goodsLegend").textContent=isFrame(prod)?"Framesets":"Bikes";$("valueLabel").textContent="Unit value per "+nn;
+  $("serialsLabel").textContent=`Serial numbers (one per ${nn}, one per line)`;
   $("vatBox").classList.toggle("hide",!$("vat_on").checked);
   document.querySelectorAll(".courier-only").forEach(e=>e.classList.toggle("hide",trans!=="courier"||mode==="return"));
   const S=state(),k=ctx(S),ch=checks(k);
@@ -918,10 +958,10 @@ function render(){
 /* ===================== events ===================== */
 function bind(){
   $("segProd").addEventListener("click",e=>{
-    const b=e.target.closest("button");if(!b)return;prod=b.dataset.v;setSeg("segProd",prod);
-    const p=prod==="mat"?"mat":prod==="kit"?(trans==="van"?"kitvan":"kit"):(trans==="van"?"skid":"cartons");
+    const b=e.target.closest("button");if(!b)return;if(isFrame(prod)!==isFrame(b.dataset.v))$("unit_value").value="";prod=b.dataset.v;setSeg("segProd",prod);
+    const p=presetFor(prod,trans);
     $("packPreset").value=p;loadPkgs(PRESETS[p]);$("weighed").checked=false;
-    if(prod!=="bike"&&!(parseInt($("m_qty").value,10)>0))$("m_qty").value=prod==="kit"?Math.max(1,lines($("serials").value).length):1;
+    if((prod==="mat"||isKit(prod))&&!(parseInt($("m_qty").value,10)>0))$("m_qty").value=isKit(prod)?Math.max(1,lines($("serials").value).length):1;
     if(prod==="mat")$("pkMode").value="per";
     render();
   });
@@ -930,8 +970,8 @@ function bind(){
     if(id==="segMode"){mode=b.dataset.v;if(mode==="return"){$("incoterm").value="DAP";$("duties").value="receiver";$("incoterm_place").value="West Drayton";$("condition").value="Unaltered since export"}
       else if(mode==="test"){$("condition").value="Test unit – remains property of Muoverti Limited";$("carrier").value="Accompanied by traveller";$("duties").value="receiver";
         if(!$("t_out").value)$("t_out").value=$("date").value;if(!$("doc_number").value||/^INV-/.test($("doc_number").value))$("doc_number").value=nextNumber($("date").value,"TX")}
-      else if(mode==="demo"){$("condition").value=$("condition").value||"Demonstration unit";if(!$("unit_value").value&&prod!=="mat")$("unit_value").value=2500}}
-    else{trans=b.dataset.v;$("packPreset").value=prod==="mat"?"mat":prod==="kit"?(trans==="van"?"kitvan":"kit"):(trans==="van"?"skid":"cartons");loadPkgs(PRESETS[$("packPreset").value]);
+      else if(mode==="demo"){$("condition").value=$("condition").value||"Demonstration unit";if(!$("unit_value").value&&prod!=="mat"&&!isFrame(prod))$("unit_value").value=2500}}
+    else{trans=b.dataset.v;$("packPreset").value=presetFor(prod,trans);loadPkgs(PRESETS[$("packPreset").value]);
       if(trans==="van"){$("incoterm").value="DAP";$("duties").value="receiver";$("carrier").value="Personal delivery and installation by seller"}
       else{$("carrier").value="DHL Express"}}
     setSeg(id,b.dataset.v);render();
@@ -946,6 +986,10 @@ function bind(){
   $("conNew").onclick=()=>{refreshConSel("");fillCon({type:"business"});render()};
   $("conDel").onclick=()=>{const k=$("conSel").value;if(!k)return;if(BUILTIN_CON[k]){alert("Built-in consignee – can't delete");return}
     if(confirm("Delete "+userCon[k].name+"?")){delete userCon[k];LS.set("consignees",userCon);refreshConSel("");render()}};
+  const fillOrigin=()=>{const o=frameOrigin($("f_size").value,$("date").value);
+    $("f_origin").value=o?o.origin:"";$("f_occ").value=o?o.occ:"";$("f_pref").checked=false;render()};
+  $("f_size").addEventListener("change",fillOrigin);
+  $("date").addEventListener("change",()=>{if(isFrame(prod)&&$("f_size").value==="M")fillOrigin()});
   $("addExtra").onclick=()=>{extraRow();render()};
   $("extraTbl").addEventListener("click",e=>{if(e.target.classList.contains("xdel")){e.target.closest("tr").remove();render()}});
   $("addPk").onclick=()=>{pkRow({c:"",s:false,l:0,w:0,h:0,n:0,g:0});render()};
