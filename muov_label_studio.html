@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUOV Label Studio — TB002 label set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1014; --panel:#151a21; --panel2:#1b212a; --line:#28303b; --line2:#39434f;
+  --ink:#dce3ec; --mute:#7f8b9a; --dim:#5d6773;
+  --cut:#ff2f7e;       /* cut profile — not printed */
+  --meas:#3fd0e0;      /* dimension / measurement */
+  --sel:#ffcc33;       /* selection */
+  --ok:#3ddc84; --warn:#ffab3d;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 var(--ui);overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#2c3543;border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- shell ---------- */
+#app{display:grid;grid-template-rows:44px 1fr 26px;grid-template-columns:236px 1fr 292px;
+     grid-template-areas:"bar bar bar" "rail stage insp" "status status status";height:100vh}
+#bar{grid-area:bar;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);
+     border-bottom:1px solid var(--line)}
+#rail{grid-area:rail;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
+#stage{grid-area:stage;position:relative;overflow:auto;background:
+   radial-gradient(circle at 50% 40%,#12171e,#0a0d11 70%)}
+#insp{grid-area:insp;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto}
+#status{grid-area:status;display:flex;align-items:center;gap:14px;padding:0 10px;background:var(--panel);
+     border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--mute)}
+
+.brand{font-weight:800;letter-spacing:.14em;font-size:13px;margin-right:4px}
+.brand em{font-style:normal;color:var(--cut)}
+.bartag{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em;
+        border:1px solid var(--line2);padding:2px 6px;border-radius:3px}
+.spacer{flex:1}
+
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:5px 9px;
+     font-size:12px;letter-spacing:.01em}
+.btn:hover{background:#242c37;border-color:#4b5763}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:#22303f;border-color:#3b566d;color:#cfe6f5}
+.btn.pri:hover{background:#2b3d50}
+.btn.on{background:#3a2b1a;border-color:#7a5a2a;color:#ffce7a}
+.btn.sm{padding:3px 7px;font-size:11px}
+.btn.icon{padding:4px 7px;font-family:var(--mono)}
+
+/* ---------- rail ---------- */
+.sec{border-bottom:1px solid var(--line)}
+.sech{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;
+      font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);
+      font-weight:600;user-select:none}
+.secb{padding:0 9px 11px}
+.lbllist{display:flex;flex-direction:column;gap:3px}
+.lblrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;border:1px solid transparent;
+        background:#11161d;cursor:pointer}
+.lblrow:hover{border-color:var(--line2)}
+.lblrow.sel{border-color:var(--sel);background:#1e1c14}
+.lblrow .nm{flex:1;font-size:12px}
+.lblrow .dm{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.lblrow .sw{width:20px;height:11px;border-radius:2px;border:1px solid var(--line2);flex:0 0 auto}
+
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tools .btn{text-align:left;padding:6px 8px;font-size:11.5px}
+.symgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.sym{background:#11161d;border:1px solid var(--line2);border-radius:4px;height:38px;display:grid;
+     place-items:center;padding:5px}
+.sym:hover{border-color:var(--meas);background:#16202a}
+.sym{position:relative}
+.sym .x{position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;
+  background:#3a1c1c;border:1px solid #7a3a3a;color:#ff9a9a;font-size:10px;line-height:13px;
+  text-align:center;display:none;padding:0}
+.sym:hover .x{display:block}
+.sym .x:hover{background:#5c2626;color:#fff}
+.sym.asset{background:#f4f6f8;border-color:#cbd3dc}
+.sym.asset:hover{border-color:var(--meas)}
+.sym.asset img{max-width:100%;max-height:100%;object-fit:contain}
+.sym.asset svg *{fill:#111;stroke:#111}
+.sym .t{position:absolute;bottom:-5px;right:-5px;width:15px;height:15px;border-radius:50%;
+  background:#12242c;border:1px solid #2f5661;color:#7fd8e8;font-size:9px;line-height:13px;
+  text-align:center;display:none;padding:0;font-family:var(--mono)}
+.sym:hover .t,.sym.asset.tinted .t{display:block}
+.sym .t:hover{background:#1c3d49;color:#fff}
+.sym .cap{position:absolute;bottom:-1px;left:0;right:0;font-size:8px;font-family:var(--mono);
+  color:#5b6673;background:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.sym svg{width:100%;height:100%}
+.sym svg *{fill:var(--ink);stroke:var(--ink)}
+.hint{font-size:11px;color:var(--dim);line-height:1.4;margin:8px 2px 0}
+
+.layers{display:flex;flex-direction:column;gap:2px;max-height:230px;overflow-y:auto}
+.lay{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:3px;background:#11161d;
+     border:1px solid transparent;cursor:pointer;font-size:11.5px}
+.lay:hover{border-color:var(--line2)}
+.lay.sel{border-color:var(--sel);background:#1e1c14}
+.lay .ty{font-family:var(--mono);font-size:9px;color:var(--dim);width:34px;flex:0 0 auto}
+.lay .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay .ey{opacity:.5}
+.lay .ey:hover{opacity:1}
+
+/* ---------- stage ---------- */
+#board{position:relative;margin:34px auto 60px;width:max-content}
+#svgwrap{background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative;
+  user-select:none;-webkit-user-select:none;touch-action:none}
+#svgwrap svg{user-select:none;-webkit-user-select:none}
+#zoomtag{position:sticky;top:8px;left:8px;z-index:5;display:inline-flex;gap:6px;align-items:center;
+  margin:8px;padding:4px 8px;background:rgba(20,25,32,.9);border:1px solid var(--line2);border-radius:4px;
+  font-family:var(--mono);font-size:11px}
+.handle{position:absolute;width:9px;height:9px;background:var(--sel);border:1px solid #1a1a1a;border-radius:1px}
+#marquee{position:absolute;border:1px dashed var(--sel);background:rgba(255,204,51,.08);pointer-events:none;display:none}
+
+/* ---------- inspector ---------- */
+.fld{display:flex;align-items:center;gap:7px;padding:4px 11px}
+.fld label{width:78px;flex:0 0 auto;font-size:11px;color:var(--mute)}
+.fld input[type=text],.fld input[type=number],.fld select,.fld textarea{
+  flex:1;min-width:0;background:#0f141a;border:1px solid var(--line2);border-radius:3px;padding:4px 6px;
+  font-family:var(--mono);font-size:11.5px}
+.fld textarea{resize:vertical;min-height:54px;font-family:var(--ui);font-size:12px;line-height:1.35}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--meas)}
+.fld.col{flex-direction:column;align-items:stretch;gap:4px}
+.fld.col label{width:auto}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:4px 11px}
+.grid4 .u{display:flex;flex-direction:column;gap:2px}
+.grid4 .u span{font-size:9.5px;color:var(--dim);font-family:var(--mono);letter-spacing:.06em}
+.grid4 input{width:100%;background:#0f141a;border:1px solid var(--line2);border-radius:3px;padding:4px 5px;
+  font-family:var(--mono);font-size:11.5px}
+.seg{display:flex;gap:0;padding:4px 11px}
+.seg button{flex:1;background:#0f141a;border:1px solid var(--line2);padding:4px 0;font-size:11px}
+.seg button:first-child{border-radius:3px 0 0 3px}
+.seg button:last-child{border-radius:0 3px 3px 0}
+.seg button+button{border-left:none}
+.seg button.on{background:#2b3d50;border-color:#3b566d;color:#cfe6f5}
+.empty{padding:26px 16px;color:var(--dim);font-size:12px;text-align:center;line-height:1.5}
+
+/* ---------- modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(5,7,10,.72);display:none;place-items:center;z-index:50;padding:20px}
+.mask.on{display:grid}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:8px;width:min(880px,96vw);
+       max-height:88vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.modal h2{margin:0;padding:14px 18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+          border-bottom:1px solid var(--line);color:var(--ink)}
+.modal .body{padding:16px 18px}
+.modal .foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+table.dt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+table.dt th,table.dt td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+table.dt th{background:#11161d;color:var(--mute);font-weight:500;font-size:10.5px;letter-spacing:.06em}
+.serialbig{font-family:var(--mono);font-size:26px;letter-spacing:.1em;color:var(--meas);
+  background:#0f141a;border:1px solid var(--line2);border-radius:5px;padding:12px 14px;text-align:center}
+.chip{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 6px;border-radius:3px;
+  background:#11161d;border:1px solid var(--line2);color:var(--mute);margin:0 4px 4px 0}
+.warnbox{border-left:3px solid var(--warn);background:#1d1710;padding:10px 12px;border-radius:0 5px 5px 0;
+  font-size:12px;line-height:1.5;margin:10px 0}
+.okbox{border-left:3px solid var(--ok);background:#0f1c15;padding:10px 12px;border-radius:0 5px 5px 0;
+  font-size:12px;line-height:1.5;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1180px){#app{grid-template-columns:200px 1fr 260px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <div id="bar">
+    <div class="brand">MUOV<em>▾</em> LABEL STUDIO</div>
+    <div class="bartag">DT33106 · SET 187.8 × 24.0 mm</div>
+    <span style="width:8px"></span>
+    <button class="btn" id="bNew">New set</button>
+    <button class="btn" id="bOpen">Open…</button>
+    <button class="btn" id="bSave">Save project</button>
+    <span style="width:8px"></span>
+    <button class="btn" id="bSerial">Serial numbers</button>
+    <button class="btn" id="bSpec">Spec sheet</button>
+    <div class="spacer"></div>
+    <button class="btn" id="bDie">Cut line</button>
+    <button class="btn" id="bSafe">Safe area</button>
+    <button class="btn" id="bGrid">Grid</button>
+    <button class="btn" id="bSetView">Whole set</button>
+    <span style="width:8px"></span>
+    <button class="btn pri" id="bExport">Export master…</button>
+  </div>
+
+  <!-- ================= LEFT RAIL ================= -->
+  <div id="rail">
+    <div class="sec">
+      <div class="sech"><span>Labels in the set</span><button class="btn sm" id="bAddLabel">New label…</button></div>
+      <div class="secb"><div class="lbllist" id="lblList"></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sech"><span>Add</span></div>
+      <div class="secb">
+        <div class="tools">
+          <button class="btn" data-add="text">Text</button>
+          <button class="btn" data-add="serial">Serial no.</button>
+          <button class="btn" data-add="rect">Box / bar</button>
+          <button class="btn" data-add="line">Rule</button>
+          <button class="btn" id="bImg">Image / SVG…</button>
+          <button class="btn" id="bPdf">PDF / AI…</button>
+        </div>
+        <div class="hint">PDF and AI are rasterised on import. For a vector master, place SVG.</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sech"><span>Marks &amp; symbols</span></div>
+      <div class="secb"><div class="symgrid" id="symGrid"></div>
+        <div class="hint">Built-in marks are drawn to the published constructions. Triman is a placeholder — use ADEME's own file before print. Hover a tile to remove it.</div>
+        <div style="margin-top:7px"><button class="btn sm" id="bRestore">Restore removed marks</button></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sech"><span>My marks</span><button class="btn sm" id="bAddAsset">Add…</button></div>
+      <div class="secb"><div class="symgrid" id="assetGrid"></div>
+        <div style="display:flex;gap:5px;margin-top:7px">
+          <button class="btn sm" id="bLibOut" style="flex:1">Back up library</button>
+          <button class="btn sm" id="bLibIn" style="flex:1">Restore library</button></div>
+        <div class="hint" id="assetHint">Anything you import is kept here so you can drop it on any label again. Saved with the project.</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sech"><span>Objects on this label</span></div>
+      <div class="secb"><div class="layers" id="layers"></div></div>
+    </div>
+  </div>
+
+  <!-- ================= STAGE ================= -->
+  <div id="stage">
+    <div id="zoomtag">
+      <button class="btn sm" id="zOut">−</button>
+      <span id="zVal">400%</span>
+      <button class="btn sm" id="zIn">+</button>
+      <button class="btn sm" id="zFit">Fit</button>
+      <span style="color:var(--dim)">|</span>
+      <span id="curpos">0.00, 0.00 mm</span>
+    </div>
+    <div id="board"><div id="svgwrap"></div><div id="marquee"></div></div>
+  </div>
+
+  <!-- ================= INSPECTOR ================= -->
+  <div id="insp"><div id="inspBody"><div class="empty">Select an object on the label to edit it.</div></div></div>
+
+  <div id="status">
+    <span id="stLabel">—</span><span id="stSize">—</span><span id="stSel">no selection</span>
+    <span class="spacer" style="flex:1"></span><span id="stMsg"></span>
+  </div>
+</div>
+
+<!-- hidden file inputs -->
+<input type="file" id="fImg" accept=".svg,.png,.jpg,.jpeg,.webp" style="display:none">
+<input type="file" id="fPdf" accept=".pdf,.ai" style="display:none">
+<input type="file" id="fProj" accept=".json" style="display:none">
+<input type="file" id="fLib" accept=".json" style="display:none">
+
+<!-- ================= MODALS ================= -->
+<div class="mask" id="mSerial"><div class="modal">
+  <h2>Serial numbers — TB002 coding scheme</h2>
+  <div class="body" id="serialBody"></div>
+  <div class="foot"><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<div class="mask" id="mExport"><div class="modal" style="width:min(560px,96vw)">
+  <h2>Export master artwork</h2>
+  <div class="body" id="exportBody"></div>
+  <div class="foot"><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<div class="mask" id="mSpec"><div class="modal">
+  <h2>Spec sheet — every object in millimetres</h2>
+  <div class="body" id="specBody"></div>
+  <div class="foot"><button class="btn" id="bSpecCsv">Download CSV</button><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<script>
+/* ============================================================
+   MUOV LABEL STUDIO
+   Geometry taken from Diametric drawing DT33106 / job 20404 Rev A0.
+   All internal units are millimetres. 1 SVG user unit = 1 mm.
+   ============================================================ */
+
+const BIKE_PATH = "M0,20.662 L0,1.652 L0.008,1.567 L0.016,1.482 L0.038,1.313 L0.074,1.148 L0.129,0.988 L0.204,0.834 L0.295,0.69 L0.519,0.432 L0.791,0.225 L0.943,0.144 L1.102,0.081 L1.267,0.037 L1.435,0.013 L1.606,0.003 L1.692,0.001 L1.778,0 L2.517,0.059 L3.257,0.117 L4.736,0.225 L7.697,0.415 L9.178,0.499 L10.659,0.576 L13.622,0.711 L16.587,0.817 L19.553,0.893 L22.519,0.937 L24.002,0.949 L24.744,0.951 L25.486,0.952 L26.227,0.951 L26.969,0.949 L28.452,0.937 L31.419,0.893 L34.385,0.817 L37.349,0.711 L40.313,0.576 L41.794,0.499 L43.275,0.415 L46.236,0.225 L47.715,0.117 L48.454,0.059 L49.194,0 L49.28,0.001 L49.365,0.003 L49.536,0.013 L49.705,0.037 L49.869,0.081 L50.029,0.144 L50.18,0.225 L50.453,0.432 L50.677,0.69 L50.768,0.834 L50.842,0.988 L50.897,1.148 L50.933,1.313 L50.956,1.482 L50.964,1.567 L50.972,1.652 L50.972,20.662 L50.963,20.757 L50.953,20.852 L50.927,21.041 L50.91,21.134 L50.887,21.226 L50.826,21.406 L50.748,21.581 L50.653,21.747 L50.42,22.049 L50.134,22.303 L49.974,22.408 L49.804,22.498 L49.625,22.567 L49.533,22.592 L49.439,22.612 L49.25,22.636 L49.154,22.644 L49.058,22.651 L48.096,22.627 L47.134,22.603 L45.211,22.561 L43.287,22.524 L41.363,22.489 L39.439,22.459 L37.516,22.433 L35.592,22.411 L34.63,22.402 L33.668,22.393 L33.547,22.381 L33.426,22.366 L33.307,22.344 L33.19,22.314 L32.967,22.222 L32.76,22.093 L32.574,21.937 L32.416,21.755 L32.35,21.655 L32.291,21.551 L32.235,21.443 L32.183,21.334 L32.137,21.207 L32.091,21.082 L31.986,20.834 L31.862,20.596 L31.793,20.48 L31.723,20.365 L31.43,19.913 L31.277,19.693 L31.117,19.477 L30.771,19.063 L30.391,18.682 L29.984,18.328 L29.552,18.005 L29.096,17.716 L28.62,17.461 L27.616,17.063 L27.094,16.921 L26.563,16.819 L26.026,16.758 L25.756,16.744 L25.621,16.741 L25.486,16.737 L25.351,16.741 L25.215,16.744 L24.945,16.758 L24.408,16.819 L23.877,16.921 L23.355,17.063 L22.352,17.461 L21.875,17.716 L21.42,18.005 L20.988,18.328 L20.581,18.682 L20.201,19.063 L19.855,19.477 L19.695,19.693 L19.541,19.913 L19.248,20.365 L19.178,20.48 L19.11,20.596 L18.985,20.834 L18.881,21.082 L18.834,21.207 L18.789,21.334 L18.736,21.443 L18.681,21.551 L18.621,21.655 L18.556,21.755 L18.397,21.937 L18.212,22.093 L18.004,22.222 L17.781,22.314 L17.665,22.344 L17.546,22.366 L17.425,22.381 L17.303,22.393 L16.341,22.402 L15.379,22.411 L13.456,22.433 L11.532,22.459 L9.608,22.489 L7.685,22.524 L5.761,22.561 L3.838,22.603 L2.875,22.627 L1.914,22.651 L1.818,22.644 L1.722,22.636 L1.532,22.612 L1.439,22.592 L1.347,22.567 L1.168,22.498 L0.998,22.408 L0.837,22.303 L0.551,22.049 L0.318,21.747 L0.224,21.581 L0.145,21.406 L0.085,21.226 L0.062,21.134 L0.044,21.041 L0.018,20.852 L0.009,20.757 L0,20.662 Z";           /* exact outline lifted from the PDF */
+const BIKE_W = 50.972, BIKE_H = 22.651;      /* drawing calls it 51.0 × 22.6 */
+
+const SET_W = 187.8, SET_H = 24.0;
+
+/* ---------- colour treatments for placed art ---------- */
+const TINTS = {
+  none:      "As placed",
+  invert:    "Invert",
+  white:     "All white",
+  black:     "All black",
+  dropwhite: "Drop white \u2192 white art",
+  dropblack: "Drop black \u2192 black art"
+};
+const FILTERS = `<defs>
+<filter id="tint_invert" color-interpolation-filters="sRGB">
+ <feComponentTransfer><feFuncR type="table" tableValues="1 0"/><feFuncG type="table" tableValues="1 0"/><feFuncB type="table" tableValues="1 0"/></feComponentTransfer></filter>
+<filter id="tint_white" color-interpolation-filters="sRGB">
+ <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+<filter id="tint_black" color-interpolation-filters="sRGB">
+ <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+<filter id="tint_dropwhite" color-interpolation-filters="sRGB">
+ <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.2126 -0.7152 -0.0722 0 1" result="k"/>
+ <feComposite in="k" in2="SourceGraphic" operator="in"/></filter>
+<filter id="tint_dropblack" color-interpolation-filters="sRGB">
+ <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2126 0.7152 0.0722 0 0" result="k"/>
+ <feComposite in="k" in2="SourceGraphic" operator="in"/></filter>
+</defs>`;
+const tintAttr = el => (el.tint && el.tint!=="none") ? ` filter="url(#tint_${el.tint})"` : "";
+
+/* ---------- label shapes ---------- */
+function rectPath(w,h,r){
+  r = r||0;
+  if(!r) return `M0,0 L${w},0 L${w},${h} L0,${h} Z`;
+  return `M${r},0 L${w-r},0 Q${w},0 ${w},${r} L${w},${h-r} Q${w},${h} ${w-r},${h} L${r},${h} Q0,${h} 0,${h-r} L0,${r} Q0,0 ${r},0 Z`;
+}
+function pathOf(L){ return L.shape==="custom" ? rectPath(L.w,L.h,L.rx||0) : SHAPES[L.shape].path(); }
+const SHAPES = {
+  bike:     {name:"Bike / base plate", w:BIKE_W, h:BIKE_H, path:()=>BIKE_PATH, note:"51.0 × 22.6 mm on the drawing. Outline is the true die-line including the bottom scallop and the sagged top edge."},
+  tiltframe:{name:"Frame",             w:47.00, h:22.00, path:()=>rectPath(47,22,0),      note:"47.0 × 22.0 mm, square corners."},
+  frameassy:{name:"Frame assembly",    w:49.136,h:23.00, path:()=>rectPath(49.136,23,0),  note:"49.1 × 23.0 mm, square corners."},
+  torque:   {name:"Torque",            w:20.00, h:5.00,  path:()=>rectPath(20,5,0),       note:"20.0 × 5.0 mm, square corners."}
+};
+
+/* ---------- symbol library ----------
+   Each symbol is a viewBox + markup drawn in a 0..100 box, stroke/fill = currentColor.
+   Constructions follow the published geometry where one exists.                    */
+const SYMBOLS = {
+  ce:{n:"CE", vb:"0 0 154 100", d:`
+    <path d="M50,14.5 A35.5,35.5 0 1,0 50,85.5" fill="none" stroke="currentColor" stroke-width="21"/>
+    <path d="M104,14.5 A35.5,35.5 0 1,0 104,85.5" fill="none" stroke="currentColor" stroke-width="21"/>
+    <rect x="104" y="4" width="46" height="21" fill="currentColor"/>
+    <rect x="104" y="39.5" width="33" height="21" fill="currentColor"/>
+    <rect x="104" y="75" width="46" height="21" fill="currentColor"/>`},
+  ukca:{n:"UKCA", vb:"0 0 100 100", d:`
+    <text x="0" y="43" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="46" letter-spacing="-1" fill="currentColor">UK</text>
+    <text x="0" y="92" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="46" letter-spacing="-1" fill="currentColor">CA</text>`},
+  weee:{n:"WEEE bin", vb:"0 0 74 100", d:`
+    <path d="M13,30 L61,30 L56,86 L18,86 Z" fill="none" stroke="currentColor" stroke-width="6"/>
+    <path d="M8,22 L66,22 L66,30 L8,30 Z" fill="currentColor"/>
+    <path d="M28,12 L46,12 L46,22 L28,22 Z" fill="currentColor"/>
+    <path d="M4,8 L70,96" stroke="currentColor" stroke-width="7"/>
+    <rect x="14" y="92" width="46" height="7" fill="currentColor"/>`},
+  bt:{n:"Bluetooth", vb:"0 0 68 100", d:`
+    <path d="M18,28 L50,72 L34,88 L34,12 L50,28 L18,72" fill="none" stroke="currentColor"
+      stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`},
+  manual:{n:"Read manual", vb:"0 0 108 100", d:`
+    <path d="M6,20 C22,10 40,10 52,20 L52,88 C40,78 22,78 6,88 Z" fill="none" stroke="currentColor" stroke-width="6"/>
+    <path d="M102,20 C86,10 68,10 56,20 L56,88 C68,78 86,78 102,88 Z" fill="none" stroke="currentColor" stroke-width="6"/>
+    <circle cx="79" cy="34" r="4.5" fill="currentColor"/>
+    <rect x="75" y="44" width="9" height="28" fill="currentColor"/>`},
+  dc:{n:"DC ⎓", vb:"0 0 100 60", d:`
+    <rect x="6" y="18" width="88" height="7" fill="currentColor"/>
+    <rect x="6" y="36" width="18" height="7" fill="currentColor"/>
+    <rect x="32" y="36" width="18" height="7" fill="currentColor"/>
+    <rect x="58" y="36" width="18" height="7" fill="currentColor"/>
+    <rect x="84" y="36" width="10" height="7" fill="currentColor"/>`},
+  polarity:{n:"Centre +", vb:"0 0 180 60", d:`
+    <rect x="2" y="27" width="26" height="6" fill="currentColor"/>
+    <circle cx="46" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="6"/>
+    <path d="M74,10 A22,22 0 0,0 74,50" fill="none" stroke="currentColor" stroke-width="6"/>
+    <path d="M96,10 A22,22 0 0,1 96,50" fill="none" stroke="currentColor" stroke-width="6"/>
+    <circle cx="128" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="6"/>
+    <rect x="144" y="27" width="12" height="6" fill="currentColor"/>
+    <rect x="147" y="18" width="6" height="24" fill="currentColor"/>`},
+  torque:{n:"Torque", vb:"0 0 100 100", d:`
+    <path d="M50,14 A36,36 0 1,1 21,29" fill="none" stroke="currentColor" stroke-width="9"/>
+    <path d="M50,2 L50,26 L31,14 Z" fill="currentColor"/>`},
+  warn:{n:"Warning", vb:"0 0 112 100", d:`
+    <path d="M56,6 L108,94 L4,94 Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="51" y="36" width="10" height="32" fill="currentColor"/>
+    <rect x="51" y="74" width="10" height="10" fill="currentColor"/>`},
+  mass:{n:"Max user", vb:"0 0 100 100", d:`
+    <circle cx="50" cy="16" r="11" fill="currentColor"/>
+    <path d="M50,30 L50,64 M50,64 L34,94 M50,64 L66,94 M22,44 L78,44" stroke="currentColor" stroke-width="8"
+      fill="none" stroke-linecap="round"/>`},
+  arrow:{n:"Arrow", vb:"0 0 100 60", d:`<path d="M2,30 L74,30 M62,14 L82,30 L62,46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`},
+  triman:{n:"Triman (placeholder)", vb:"0 0 100 100", d:`
+    <circle cx="50" cy="18" r="9" fill="currentColor"/>
+    <path d="M50,29 L50,58 M50,58 L38,84 M50,58 L62,84 M30,40 L70,40" stroke="currentColor" stroke-width="7"
+      fill="none" stroke-linecap="round"/>
+    <path d="M8,72 A46,46 0 0,1 30,20" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M92,72 A46,46 0 0,0 70,20" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M18,88 A46,46 0 0,0 82,88" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M30,12 L34,26 L20,26 Z" fill="currentColor"/>
+    <path d="M88,80 L92,66 L78,72 Z" fill="currentColor"/>
+    <path d="M12,80 L26,84 L18,92 Z" fill="currentColor"/>`},
+  mobius:{n:"M\u00f6bius loop", vb:"0 0 100 100", d:`
+    <path d="M17.1,71.4 L36.7,38.4" stroke="currentColor" stroke-width="9" fill="none"/>
+    <path d="M45.9,22.9 L47.9,45.0 L25.5,31.7 Z" fill="currentColor"/>
+    <path d="M55.1,24.6 L74.7,57.6" stroke="currentColor" stroke-width="9" fill="none"/>
+    <path d="M83.9,73.1 L63.5,64.3 L85.9,51.0 Z" fill="currentColor"/>
+    <path d="M78.0,80.0 L38.0,80.0" stroke="currentColor" stroke-width="9" fill="none"/>
+    <path d="M20.0,80.0 L38.0,67.0 L38.0,93.0 Z" fill="currentColor"/>`},
+  fragile:{n:"Fragile", vb:"0 0 74 100", d:`
+    <path d="M20,8 L20,32 A17,17 0 0,0 37,49 L37,82 M37,82 L22,90 L52,90 L37,82
+             M54,8 L54,32 A17,17 0 0,1 37,49" fill="none" stroke="currentColor" stroke-width="6"
+             stroke-linejoin="round"/>
+    <path d="M62,20 L50,32 L60,38 L48,50" fill="none" stroke="currentColor" stroke-width="5"/>`},
+  thisway:{n:"This way up", vb:"0 0 92 100", d:`
+    <path d="M26,88 L26,26 M26,14 L14,32 L38,32 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M66,88 L66,26 M66,14 L54,32 L78,32 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="4" y="92" width="84" height="6" fill="currentColor"/>`},
+  keepdry:{n:"Keep dry", vb:"0 0 100 100", d:`
+    <path d="M8,54 A42,42 0 0,1 92,54" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M50,54 L50,86 A10,10 0 0,0 68,80" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M50,4 L50,14" stroke="currentColor" stroke-width="7"/>
+    <path d="M14,74 L20,88 M32,80 L36,92 M78,74 L84,88" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`},
+  nostack:{n:"Do not stack", vb:"0 0 100 100", d:`
+    <rect x="16" y="56" width="68" height="36" fill="none" stroke="currentColor" stroke-width="7"/>
+    <rect x="16" y="10" width="68" height="30" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M8,96 L92,4" stroke="currentColor" stroke-width="8"/>`},
+  indoor:{n:"Indoor use only", vb:"0 0 100 100", d:`
+    <path d="M10,48 L50,14 L90,48" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M22,44 L22,88 L78,88 L78,44" fill="none" stroke="currentColor" stroke-width="8"/>`},
+  factory:{n:"Manufacturer", vb:"0 0 108 100", d:`
+    <path d="M6,90 L6,42 L38,60 L38,42 L70,60 L70,42 L102,60 L102,90 Z"
+      fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="78" y="14" width="14" height="30" fill="currentColor"/>`},
+  qr:{n:"QR placeholder", vb:"0 0 100 100", d:`
+    <rect x="4" y="4" width="92" height="92" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="8 5"/>
+    <rect x="14" y="14" width="22" height="22" fill="none" stroke="currentColor" stroke-width="6"/>
+    <rect x="64" y="14" width="22" height="22" fill="none" stroke="currentColor" stroke-width="6"/>
+    <rect x="14" y="64" width="22" height="22" fill="none" stroke="currentColor" stroke-width="6"/>
+    <rect x="56" y="56" width="10" height="10" fill="currentColor"/>
+    <rect x="74" y="56" width="10" height="10" fill="currentColor"/>
+    <rect x="56" y="74" width="10" height="10" fill="currentColor"/>
+    <rect x="74" y="74" width="10" height="10" fill="currentColor"/>`},
+  muov:{n:"MUOV", vb:"0 0 260 60", d:`
+    <path d="M6,54 L6,8 L30,42 L54,8 L54,54" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M76,8 L76,32 A22,22 0 0,0 120,32 L120,8" fill="none" stroke="currentColor" stroke-width="9"/>
+    <circle cx="164" cy="31" r="23" fill="none" stroke="currentColor" stroke-width="9"/>
+    <path d="M204,8 L232,54 L258,8" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/>`}
+};
+
+/* ---------- serial-number scheme (from the MUOV explanation workbook) ---------- */
+const SERIAL = {
+  model:{1:"Type 1",2:"Type 2"},
+  year:{"52":"2025","62":"2026","72":"2027","82":"2028","92":"2029","02":"2030"},
+  location:{0:"Location 1",1:"Location 2",2:"Location 3"},
+  change:{1:"Major change"},
+  minor:{0:"—",1:"Minor change"},
+  ftype:{R:"Road",M:"MTB",T:"Tri",D:"Direct drive"}
+};
+function bikeSerial(o){return `${o.model}${o.year}${o.location}${o.major}${o.minor}${String(o.seq).padStart(5,"0")}`}
+function frameSerial(o){return `${o.model}${o.year}${o.location}${o.change}${o.ftype}${String(o.seq).padStart(5,"0")}`}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+function blankLabel(key,x,y,nm){
+  const s=SHAPES[key];
+  return {id:uid(),shape:key,name:nm||s.name,x,y,w:s.w,h:s.h,invert:true,bleed:0,safe:1.0,els:[]};
+}
+function defaultDoc(){
+  const gap=(SET_W-(SHAPES.bike.w+SHAPES.tiltframe.w+SHAPES.frameassy.w+SHAPES.torque.w))/3;
+  let x=0;
+  const a=blankLabel("bike",x,(SET_H-SHAPES.bike.h)/2,"Bike / base plate");      x+=SHAPES.bike.w+gap;
+  const b=blankLabel("tiltframe",x,(SET_H-22)/2,"Frame");                        x+=47+gap;
+  const c=blankLabel("frameassy",x,(SET_H-23)/2,"Frame assembly");               x+=49.136+gap;
+  const d=blankLabel("torque",x,SET_H/2-6.5,"Torque — steerer");
+  const e=blankLabel("torque",x,SET_H/2+1.5,"Torque — seat post");
+  seedContent(a,b,c,d,e);
+  return {setW:SET_W,setH:SET_H,gap:+gap.toFixed(3),labels:[a,b,c,d,e],assets:[],hiddenSyms:[],
+          title:"TB002 label set",rev:"A0-draft"};
+}
+
+function T(o){return Object.assign({id:uid(),type:"text",x:1.5,y:1.5,w:20,h:2,rot:0,text:"TEXT",
+  font:"Open Sans",size:1.9,weight:400,ls:0,lh:1.2,align:"start",color:"#fff",upper:false,lock:false},o)}
+function S(o){return Object.assign({id:uid(),type:"symbol",sym:"ce",x:2,y:2,w:5,h:3.4,rot:0,color:"#fff",lock:false},o)}
+
+function seedContent(a,b,c,d,e){
+  /* Bike / base plate — content from the 24 Aug 2026 proposal, fitted to the real die-line.
+     The bottom-centre scallop (x 18.6-32.4, y 16.7 down) is kept clear.                    */
+  a.els=[
+    T({text:"www.MUOV.BIKE",x:1.8,y:1.5,w:24,size:1.6}),
+    T({text:"INDOOR TRAINING BIKE",x:1.8,y:3.5,w:24,size:1.8,weight:700}),
+    T({text:"MODEL: TB002",x:1.8,y:5.6,w:24,size:1.7}),
+    T({text:"48 V",x:1.8,y:7.7,w:6,size:1.7}),
+    S({sym:"dc",x:5.6,y:7.9,w:2.6,h:1.6}),
+    T({text:"160 W",x:9.0,y:7.7,w:8,size:1.7}),
+    T({text:"YEAR OF CONSTRUCTION: 2026",x:1.8,y:9.9,w:24,size:1.5}),
+    S({sym:"ce",x:1.8,y:17.3,w:5.5,h:3.6}),
+    S({sym:"muov",x:38.2,y:1.4,w:11,h:2.5}),
+    T({text:"MUOVERTI LIMITED",x:27.0,y:4.7,w:22.2,size:1.5,weight:700,align:"end"}),
+    T({text:"364 Stockley Close,",x:27.0,y:6.4,w:22.2,size:1.45,align:"end"}),
+    T({text:"West Drayton, UB7 9BL, UK.",x:27.0,y:8.1,w:22.2,size:1.45,align:"end"}),
+    T({text:"Made in UK",x:27.0,y:9.8,w:22.2,size:1.45,align:"end"}),
+    T({text:"SERIAL NO:",x:27.0,y:12.2,w:22.2,size:1.4,align:"end"}),
+    Object.assign(T({text:bikeSerial({model:1,year:"52",location:0,major:1,minor:1,seq:1}),
+      x:27.0,y:14.0,w:22.2,size:2.2,weight:700,align:"end"}),{type:"serial",kind:"bike"}),
+    S({sym:"bt",x:33.6,y:17.3,w:2.4,h:3.6}),
+    S({sym:"manual",x:38.0,y:17.3,w:3.9,h:3.6}),
+    S({sym:"weee",x:44.2,y:17.3,w:2.7,h:3.6})
+  ];
+  /* Frame label — 47.0 x 22.0 */
+  b.els=[
+    S({sym:"muov",x:34.5,y:1.5,w:10.5,h:2.4}),
+    T({text:"FRAME",x:2.0,y:2.0,w:16,size:2.2,weight:700}),
+    S({sym:"torque",x:2.0,y:5.4,w:2.8,h:2.8}),
+    T({text:"28 N\u00b7m",x:5.4,y:5.9,w:12,size:1.9,weight:700}),
+    T({text:"MUOVERTI LIMITED",x:24.0,y:5.2,w:21,size:1.5,weight:700,align:"end"}),
+    T({text:"364 Stockley Close,",x:24.0,y:6.9,w:21,size:1.45,align:"end"}),
+    T({text:"West Drayton, UB7 9BL, UK.",x:24.0,y:8.6,w:21,size:1.45,align:"end"}),
+    T({text:"www.MUOV.BIKE",x:24.0,y:10.3,w:21,size:1.45,align:"end"}),
+    T({text:"Made in UK",x:24.0,y:12.0,w:21,size:1.45,align:"end"}),
+    T({text:"SERIAL NO:",x:2.0,y:17.6,w:12,size:1.6}),
+    Object.assign(T({text:frameSerial({model:1,year:"52",location:0,change:1,ftype:"R",seq:1}),
+      x:12.5,y:17.4,w:20,size:1.9,weight:700}),{type:"serial",kind:"frame"})
+  ];
+  /* Frame assembly / radio + standards label — 49.1 x 23.0 */
+  c.els=[
+    T({text:"ISO 20957 \u2013 H",x:2.0,y:2.2,w:24,size:1.9,weight:700}),
+    T({text:"Max user mass 110 kg",x:2.0,y:4.5,w:26,size:1.75}),
+    T({text:"Contains:",x:2.0,y:7.0,w:22,size:1.6}),
+    T({text:"FCC ID: 2AC7Z-ESPS3WROOM1",x:2.0,y:8.9,w:30,size:1.6}),
+    T({text:"IC: 21098-ESPS3WROOM1",x:2.0,y:10.8,w:30,size:1.6}),
+    S({sym:"manual",x:2.0,y:17.2,w:4.0,h:3.6}),
+    S({sym:"bt",x:8.0,y:17.2,w:2.4,h:3.6}),
+    S({sym:"weee",x:12.4,y:17.2,w:2.7,h:3.6}),
+    S({sym:"muov",x:36.5,y:2.2,w:10.6,h:2.4}),
+    T({text:"www.MUOV.BIKE",x:29.0,y:17.4,w:18.1,size:1.55,align:"end"}),
+    T({text:"Made in UK",x:29.0,y:19.3,w:18.1,size:1.55,align:"end"})
+  ];
+  d.els=[T({text:"28 N\u00b7m Max",x:0,y:1.4,w:20,size:2.0,weight:700,align:"middle"})];
+  e.els=[T({text:"10 N\u00b7m",x:0,y:1.4,w:20,size:2.0,weight:700,align:"middle"})];
+}
+
+let doc = defaultDoc();
+let cur = 0;                 /* index of the label being edited */
+let sel = [];                /* selected element ids */
+let zoom = 6;                /* px per mm */
+let view = "label";          /* 'label' | 'set' */
+let showDie=true, showSafe=true, showGrid=false, snap=true;
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const r3=n=>Math.round(n*1000)/1000;
+
+function curLabel(){return doc.labels[cur]}
+
+function symMarkup(el,forExport){
+  const s=SYMBOLS[el.sym]; if(!s) return "";
+  const vb=s.vb.split(" ").map(Number);
+  const sx=el.w/vb[2], sy=el.h/vb[3];
+  return `<g transform="translate(${r3(el.x)},${r3(el.y)}) scale(${r3(sx)},${r3(sy)}) translate(${-vb[0]},${-vb[1]})" color="${el.color}">${s.d}</g>`;
+}
+function textMarkup(el){
+  const lines=String(el.text).split("\n");
+  const tx = el.align==="middle" ? el.x+el.w/2 : el.align==="end" ? el.x+el.w : el.x;
+  const t = el.upper ? lines.map(l=>l.toUpperCase()) : lines;
+  const tspans=t.map((l,i)=>`<tspan x="${r3(tx)}" dy="${i?r3(el.size*el.lh):0}">${esc(l)||" "}</tspan>`).join("");
+  return `<text x="${r3(tx)}" y="${r3(el.y+el.size*0.78)}" font-family="'${el.font}',Arial,sans-serif" `+
+    `font-size="${r3(el.size)}" font-weight="${el.weight}" letter-spacing="${r3(el.ls)}" `+
+    `text-anchor="${el.align}" fill="${el.color}" xml:space="preserve">${tspans}</text>`;
+}
+function elMarkup(el){
+  let inner="";
+  if(el.type==="text"||el.type==="serial") inner=textMarkup(el);
+  else if(el.type==="symbol") inner=symMarkup(el);
+  else if(el.type==="rect") inner=`<rect x="${r3(el.x)}" y="${r3(el.y)}" width="${r3(el.w)}" height="${r3(el.h)}" rx="${r3(el.rx||0)}" fill="${el.fill==="none"?"none":el.fill}" stroke="${el.stroke||"none"}" stroke-width="${r3(el.sw||0)}"/>`;
+  else if(el.type==="line") inner=`<line x1="${r3(el.x)}" y1="${r3(el.y)}" x2="${r3(el.x+el.w)}" y2="${r3(el.y)}" stroke="${el.color}" stroke-width="${r3(el.sw||0.25)}"/>`;
+  else if(el.type==="image") inner=`<image href="${el.href}" x="${r3(el.x)}" y="${r3(el.y)}" width="${r3(el.w)}" height="${r3(el.h)}" preserveAspectRatio="${el.fit||"xMidYMid meet"}"${tintAttr(el)}/>`;
+  else if(el.type==="svg"){
+    const vb=(el.vb||"0 0 100 100").split(" ").map(Number);
+    inner=`<g transform="translate(${r3(el.x)},${r3(el.y)}) scale(${r3(el.w/vb[2])},${r3(el.h/vb[3])}) translate(${-vb[0]},${-vb[1]})" color="${el.color||"#fff"}"${tintAttr(el)}>${el.inner}</g>`;
+  }
+  if(el.rot){
+    const cx=el.x+el.w/2, cy=el.y+(el.type==="text"||el.type==="serial"?el.size/2:el.h/2);
+    inner=`<g transform="rotate(${r3(el.rot)} ${r3(cx)} ${r3(cy)})">${inner}</g>`;
+  }
+  return inner;
+}
+
+function labelMarkup(L,opts){
+  const o=opts||{}, P=pathOf(L);
+  const bg = L.invert ? "#000" : "#fff";
+  let m=`<g class="lbl" data-lid="${L.id}" transform="translate(${r3(L.x)},${r3(L.y)})">`;
+  m+=`<clipPath id="clip_${L.id}"><path d="${P}"/></clipPath>`;
+  m+=`<path d="${P}" fill="${bg}"/>`;
+  m+=`<g clip-path="url(#clip_${L.id})">`;
+  L.els.forEach(el=>{m+=elMarkup(el)});
+  m+=`</g>`;
+  if(o.safe&&L.safe>0) m+=`<path d="${P}" fill="none" stroke="#3fd0e0" stroke-width="0.08"
+       stroke-dasharray="0.6 0.4" transform="translate(${r3(L.w/2)},${r3(L.h/2)}) scale(${r3((L.w-2*L.safe)/L.w)},${r3((L.h-2*L.safe)/L.h)}) translate(${r3(-L.w/2)},${r3(-L.h/2)})"/>`;
+  if(o.die) m+=`<path d="${P}" fill="none" stroke="#ff2f7e" stroke-width="0.12"/>`;
+  m+=`</g>`;
+  return m;
+}
+</script>
+
+<script>
+/* ============================================================
+   CANVAS
+   ============================================================ */
+function draw(){
+  const wrap=$("#svgwrap");
+  const inSet = view==="set";
+  const W = inSet ? doc.setW : curLabel().w;
+  const H = inSet ? doc.setH : curLabel().h;
+  const pad = inSet ? 3 : 4;
+
+  let body="";
+  if(showGrid){
+    body+=`<g stroke="#c8d2dd" stroke-width="0.03">`;
+    for(let x=0;x<=W;x+=1) body+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+    for(let y=0;y<=H;y+=1) body+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+    body+=`</g><g stroke="#96a5b5" stroke-width="0.05">`;
+    for(let x=0;x<=W;x+=5) body+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+    for(let y=0;y<=H;y+=5) body+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+    body+=`</g>`;
+  }
+  if(inSet){
+    doc.labels.forEach(L=>{ body+=labelMarkup(L,{die:showDie,safe:showSafe}); });
+    body+=`<rect x="0" y="0" width="${doc.setW}" height="${doc.setH}" fill="none" stroke="#3fd0e0" stroke-width="0.08" stroke-dasharray="1 0.6"/>`;
+  }else{
+    const L=curLabel();
+    const M=labelMarkup(Object.assign({},L,{x:0,y:0}),{die:showDie,safe:showSafe});
+    body+=M;
+    /* selection outlines */
+    sel.forEach(id=>{
+      const el=L.els.find(e=>e.id===id); if(!el) return;
+      const b=elBox(el);
+      body+=`<rect x="${r3(b.x)}" y="${r3(b.y)}" width="${r3(b.w)}" height="${r3(b.h)}" fill="none"
+        stroke="#ffcc33" stroke-width="0.1" stroke-dasharray="0.5 0.35" pointer-events="none"/>`;
+    });
+  }
+
+  const px=v=>v*zoom;
+  wrap.style.width=px(W+pad*2)+"px"; wrap.style.height=px(H+pad*2)+"px";
+  wrap.innerHTML=`<svg id="cv" width="${px(W+pad*2)}" height="${px(H+pad*2)}"
+     viewBox="${-pad} ${-pad} ${W+pad*2} ${H+pad*2}" xmlns="http://www.w3.org/2000/svg"
+     style="display:block;background:#f2f4f6">
+     ${FILTERS}
+     <rect x="${-pad}" y="${-pad}" width="${W+pad*2}" height="${H+pad*2}" fill="#eef1f4"/>
+     ${body}</svg>`;
+  drawHandles();
+  $("#zVal").textContent=Math.round(zoom/ (96/25.4) *100)+"%";
+  $("#stLabel").textContent = inSet ? "WHOLE SET" : curLabel().name.toUpperCase();
+  $("#stSize").textContent = `${r3(W)} × ${r3(H)} mm`;
+  $("#stSel").textContent = sel.length? `${sel.length} selected` : "no selection";
+}
+
+function elBox(el){
+  if(el.type==="text"||el.type==="serial"){
+    const lines=String(el.text).split("\n").length;
+    const h=el.size*(1+(lines-1)*el.lh)*1.15;
+    return {x:el.x,y:el.y,w:el.w,h:h};
+  }
+  if(el.type==="line") return {x:el.x,y:el.y-(el.sw||0.25)/2,w:el.w,h:(el.sw||0.25)};
+  return {x:el.x,y:el.y,w:el.w,h:el.h};
+}
+
+function drawHandles(){
+  $$(".handle").forEach(h=>h.remove());
+  if(view!=="set" && sel.length===1){
+    const L=curLabel(), el=L.els.find(e=>e.id===sel[0]); if(!el||el.lock) return;
+    const b=elBox(el), pad=4;
+    [["nw",0,0],["ne",1,0],["sw",0,1],["se",1,1]].forEach(([k,fx,fy])=>{
+      const d=document.createElement("div"); d.className="handle"; d.dataset.h=k;
+      d.style.left=((b.x+fx*b.w+pad)*zoom-4.5)+"px";
+      d.style.top =((b.y+fy*b.h+pad)*zoom-4.5)+"px";
+      d.style.cursor=(k==="nw"||k==="se")?"nwse-resize":"nesw-resize";
+      $("#svgwrap").appendChild(d);
+    });
+  }
+}
+
+/* ---------- pointer interaction ---------- */
+let drag=null;
+function mmFromEvent(ev){
+  const sv=$("#cv"); if(!sv) return {x:0,y:0};
+  const r=sv.getBoundingClientRect(), pad=(view==="set"?3:4);
+  return {x:(ev.clientX-r.left)/zoom-pad, y:(ev.clientY-r.top)/zoom-pad};
+}
+function snapv(v){return snap?Math.round(v*10)/10:Math.round(v*1000)/1000}
+
+$("#svgwrap").addEventListener("pointerdown",ev=>{
+  const p=mmFromEvent(ev);
+  if(view==="set"){
+    const hit=[...doc.labels].reverse().find(L=>p.x>=L.x&&p.x<=L.x+L.w&&p.y>=L.y&&p.y<=L.y+L.h);
+    if(hit){ cur=doc.labels.indexOf(hit); view="label"; sel=[]; syncTop(); draw(); paintRail(); }
+    return;
+  }
+  const h=ev.target.closest(".handle");
+  const L=curLabel();
+  if(h){
+    const el=L.els.find(e=>e.id===sel[0]);
+    drag={mode:"resize",corner:h.dataset.h,start:p,orig:JSON.parse(JSON.stringify(el)),el};
+    ev.target.setPointerCapture(ev.pointerId); return;
+  }
+  const hit=[...L.els].reverse().find(el=>{const b=elBox(el);
+    return !el.lock&&p.x>=b.x-0.3&&p.x<=b.x+b.w+0.3&&p.y>=b.y-0.3&&p.y<=b.y+b.h+0.3});
+  if(hit){
+    if(ev.shiftKey){ sel.includes(hit.id)?sel=sel.filter(i=>i!==hit.id):sel.push(hit.id) }
+    else if(!sel.includes(hit.id)) sel=[hit.id];
+    drag={mode:"move",start:p,origs:sel.map(id=>{const e=L.els.find(x=>x.id===id);return{id,x:e.x,y:e.y}})};
+    $("#svgwrap").setPointerCapture(ev.pointerId);
+  }else{ sel=[]; }
+  paintInsp(); paintLayers(); draw();
+});
+$("#svgwrap").addEventListener("pointermove",ev=>{
+  const p=mmFromEvent(ev);
+  $("#curpos").textContent=`${p.x.toFixed(2)}, ${p.y.toFixed(2)} mm`;
+  if(!drag) return;
+  const L=curLabel();
+  if(drag.mode==="move"){
+    const dx=p.x-drag.start.x, dy=p.y-drag.start.y;
+    drag.origs.forEach(o=>{const e=L.els.find(x=>x.id===o.id); e.x=snapv(o.x+dx); e.y=snapv(o.y+dy)});
+  }else{
+    const e=drag.el,o=drag.orig,c=drag.corner;
+    const dx=p.x-drag.start.x, dy=p.y-drag.start.y;
+    if(e.type==="text"||e.type==="serial"){
+      if(c.includes("e")) e.w=Math.max(1,snapv(o.w+dx));
+      if(c.includes("w")){e.x=snapv(o.x+dx); e.w=Math.max(1,snapv(o.w-dx))}
+      if(c.includes("s")) e.size=Math.max(.4,Math.round((o.size+dy*0.6)*100)/100);
+      if(c.includes("n")){e.y=snapv(o.y+dy)}
+    }else{
+      if(c.includes("e")) e.w=Math.max(.3,snapv(o.w+dx));
+      if(c.includes("s")) e.h=Math.max(.3,snapv(o.h+dy));
+      if(c.includes("w")){e.x=snapv(o.x+dx); e.w=Math.max(.3,snapv(o.w-dx))}
+      if(c.includes("n")){e.y=snapv(o.y+dy); e.h=Math.max(.3,snapv(o.h-dy))}
+    }
+  }
+  draw(); paintInsp(true);
+});
+addEventListener("pointerup",()=>{drag=null});
+
+addEventListener("keydown",ev=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const L=curLabel(); if(!sel.length) return;
+  const step=ev.shiftKey?1:0.1;
+  const move=(dx,dy)=>{sel.forEach(id=>{const e=L.els.find(x=>x.id===id);e.x=r3(e.x+dx);e.y=r3(e.y+dy)});draw();paintInsp()};
+  if(ev.key==="ArrowLeft"){move(-step,0);ev.preventDefault()}
+  if(ev.key==="ArrowRight"){move(step,0);ev.preventDefault()}
+  if(ev.key==="ArrowUp"){move(0,-step);ev.preventDefault()}
+  if(ev.key==="ArrowDown"){move(0,step);ev.preventDefault()}
+  if(ev.key==="Delete"||ev.key==="Backspace"){L.els=L.els.filter(e=>!sel.includes(e.id));sel=[];draw();paintLayers();paintInsp();ev.preventDefault()}
+  if((ev.metaKey||ev.ctrlKey)&&ev.key==="d"){
+    const add=sel.map(id=>{const e=L.els.find(x=>x.id===id);const n=JSON.parse(JSON.stringify(e));n.id=uid();n.x+=1;n.y+=1;return n});
+    L.els.push(...add); sel=add.map(a=>a.id); draw(); paintLayers(); ev.preventDefault();
+  }
+});
+
+/* ============================================================
+   RAIL
+   ============================================================ */
+function paintRail(){
+  $("#lblList").innerHTML=doc.labels.map((L,i)=>`
+    <div class="lblrow ${i===cur&&view==="label"?"sel":""}" data-i="${i}">
+      <div class="sw" style="background:${L.invert?"#000":"#fff"}"></div>
+      <div class="nm">${esc(L.name)}</div>
+      <div class="dm">${r3(L.w)}×${r3(L.h)}</div>
+    </div>`).join("");
+  $$("#lblList .lblrow").forEach(r=>r.onclick=()=>{cur=+r.dataset.i;view="label";sel=[];syncTop();draw();paintRail();paintLayers();paintInsp()});
+  const hid=doc.hiddenSyms||[];
+  $("#symGrid").innerHTML=Object.entries(SYMBOLS).filter(([k])=>!hid.includes(k)).map(([k,s])=>
+    `<div class="sym" data-sym="${k}" title="${s.n}"><svg viewBox="${s.vb}">${s.d}</svg>
+      <button class="x" data-hide="${k}" title="Remove from palette">\u00d7</button></div>`).join("")
+    || `<div class="hint" style="margin:2px">Every built-in mark is hidden. Use Restore below.</div>`;
+  $$("#symGrid .sym").forEach(b=>b.onclick=ev=>{
+    const k=ev.target.dataset.hide;
+    if(k){ doc.hiddenSyms=[...hid,k]; paintRail(); msg("Mark removed from the palette. Anything already placed stays."); return }
+    addSymbol(b.dataset.sym);
+  });
+  paintAssets();
+  paintLayers();
+}
+
+/* ---------- imported marks ---------- */
+function paintAssets(){
+  const A=doc.assets||[];
+  $("#assetGrid").innerHTML = A.map(a=>{
+    const thumb = a.kind==="svg" ? `<svg viewBox="${a.vb}">${a.inner}</svg>` : `<img src="${a.href}" alt="">`;
+    const t=a.tint&&a.tint!=="none"?a.tint:"";
+    return `<div class="sym asset ${t?"tinted":""}" data-asset="${a.id}" title="${esc(a.name)} \u2014 drops in as: ${TINTS[a.tint||"none"]}\nDouble-click to rename">${thumb}
+      <button class="x" data-del="${a.id}" title="Delete this mark">\u00d7</button>
+      <button class="t" data-tint="${a.id}" title="Colour it drops in as: ${TINTS[a.tint||"none"]}">${t?t[0].toUpperCase():"\u25cb"}</button></div>`;
+  }).join("") || `<div class="hint" style="margin:2px">Nothing imported yet.</div>`;
+  $$("#assetGrid .sym").forEach(b=>{
+   b.ondblclick=()=>renameAsset(b.dataset.asset);
+   b.onclick=ev=>{
+    const tk=ev.target.dataset.tint;
+    if(tk){
+      const a=A.find(x=>x.id===tk), keys=Object.keys(TINTS);
+      a.tint=keys[(keys.indexOf(a.tint||"none")+1)%keys.length];
+      libSave(); paintAssets(); return;
+    }
+    const d=ev.target.dataset.del;
+    if(d){
+      const a=A.find(x=>x.id===d);
+      if(confirm(`Delete "${a.name}" from My marks?\n\nCopies already placed on labels are not touched.`)){
+        doc.assets=A.filter(x=>x.id!==d); libSave(); paintAssets();
+      }
+      return;
+    }
+    placeAsset(b.dataset.asset);
+   };
+  });
+  $("#assetHint").textContent = A.length
+    ? `${A.length} mark${A.length>1?"s":""} \u00b7 ${Math.round(libBytes()/1024)} kB. Click to place, \u25cb to set drop-in colour, double-click to rename.`
+    : "Imported marks are kept here permanently, in this browser, across sessions and projects.";
+}
+const LIBKEY="muov_label_studio_marks_v1";
+function libLoad(){ try{ return JSON.parse(localStorage.getItem(LIBKEY)||"[]") }catch(e){ return [] } }
+function libSave(){
+  try{ localStorage.setItem(LIBKEY,JSON.stringify(doc.assets||[])); return true }
+  catch(e){ msg("Library is full \u2014 delete a bitmap or import SVG instead of PNG."); return false }
+}
+function libMerge(){
+  const stored=libLoad(), have=(doc.assets||[]).map(a=>a.id);
+  doc.assets=[...stored.filter(a=>!have.includes(a.id)),...(doc.assets||[])];
+}
+function addAsset(a){
+  doc.assets=doc.assets||[]; a.id=uid(); a.tint=a.tint||"none";
+  doc.assets.push(a); libSave(); paintAssets(); return a;
+}
+function renameAsset(id){
+  const a=doc.assets.find(x=>x.id===id); if(!a) return;
+  const n=prompt("Name for this mark",a.name); if(n===null) return;
+  a.name=n.trim()||a.name; libSave(); paintAssets();
+}
+function libBytes(){ try{ return JSON.stringify(doc.assets||[]).length }catch(e){ return 0 } }
+function placeAsset(id){
+  const a=(doc.assets||[]).find(x=>x.id===id); if(!a) return;
+  const ht = a.kind==="svg" ? 6 : 8, wd = r3(ht*a.ratio);
+  const tint = (a.tint&&a.tint!=="none") ? a.tint : (L_isDark()?"dropwhite":"none");
+  if(a.kind==="svg")
+    place({id:uid(),type:"svg",name:a.name,x:2,y:2,w:wd,h:ht,rot:0,vb:a.vb,inner:a.inner,
+           color:"#fff",tint,lock:false});
+  else
+    place({id:uid(),type:"image",name:a.name,x:2,y:2,w:wd,h:ht,rot:0,href:a.href,
+           fit:"xMidYMid meet",tint,lock:false});
+}
+function paintLayers(){
+  const L=curLabel();
+  $("#layers").innerHTML=L.els.map((e,i)=>{
+    const lab = e.type==="text"||e.type==="serial" ? String(e.text).split("\n")[0]
+              : e.type==="symbol" ? (SYMBOLS[e.sym]?.n||e.sym) : (e.name||e.type);
+    return `<div class="lay ${sel.includes(e.id)?"sel":""}" data-id="${e.id}">
+      <span class="ty">${e.type==="serial"?"SER":e.type.slice(0,4).toUpperCase()}</span>
+      <span class="tx">${esc(lab)}</span>
+      <span class="ey" data-lock="${e.id}">${e.lock?"🔒":"○"}</span></div>`}).reverse().join("")
+    || `<div class="hint" style="margin:4px 2px">Nothing on this label yet.</div>`;
+  $$("#layers .lay").forEach(r=>{
+    r.onclick=ev=>{
+      if(ev.target.dataset.lock){const e=L.els.find(x=>x.id===ev.target.dataset.lock);e.lock=!e.lock;paintLayers();return}
+      sel=ev.shiftKey?[...new Set([...sel,r.dataset.id])]:[r.dataset.id];
+      paintLayers();paintInsp();draw()};
+  });
+}
+
+/* ============================================================
+   ADD
+   ============================================================ */
+function place(el){const L=curLabel();L.els.push(el);sel=[el.id];draw();paintLayers();paintInsp()}
+$$("[data-add]").forEach(b=>b.onclick=()=>{
+  const t=b.dataset.add, L=curLabel();
+  if(t==="text") place(T({text:"New text",x:2,y:2,w:Math.min(20,L.w-4)}));
+  if(t==="serial") place(Object.assign(T({text:"04201100001",x:2,y:2,w:16,size:2.2,weight:700}),{type:"serial",kind:"bike"}));
+  if(t==="rect") place({id:uid(),type:"rect",x:2,y:2,w:10,h:3,rot:0,fill:"#fff",stroke:"none",sw:0.2,rx:0,lock:false});
+  if(t==="line") place({id:uid(),type:"line",x:2,y:4,w:12,h:0.2,rot:0,color:"#fff",sw:0.2,lock:false});
+});
+function addSymbol(k){
+  const s=SYMBOLS[k], vb=s.vb.split(" ").map(Number), h=3.4;
+  place(S({sym:k,x:2,y:2,h,w:r3(h*vb[2]/vb[3])}));
+}
+
+/* ---------- import ---------- */
+$("#bImg").onclick=()=>$("#fImg").click();
+$("#bAddAsset").onclick=()=>$("#fImg").click();
+$("#bLibOut").onclick=()=>dl(new Blob([JSON.stringify(doc.assets||[],null,1)],{type:"application/json"}),"muov_marks_library.json");
+$("#bLibIn").onclick=()=>$("#fLib").click();
+$("#fLib").onchange=async ev=>{
+  const f=ev.target.files[0]; if(!f) return; ev.target.value="";
+  try{
+    const inc=JSON.parse(await f.text());
+    if(!Array.isArray(inc)) throw 0;
+    const have=(doc.assets||[]).map(a=>a.id);
+    doc.assets=[...(doc.assets||[]),...inc.filter(a=>a&&a.id&&!have.includes(a.id))];
+    libSave(); paintAssets(); msg("Library restored.");
+  }catch(e){ msg("That is not a marks library file."); }
+};
+$("#bAddLabel").onclick=()=>{
+  const nm=prompt("Name for the new label","Box sorting panel"); if(nm===null) return;
+  const w=parseFloat(prompt("Width in mm","80")); if(!w) return;
+  const hh=parseFloat(prompt("Height in mm","60")); if(!hh) return;
+  const maxY=Math.max(...doc.labels.map(L=>L.y+L.h));
+  const L={id:uid(),shape:"custom",name:nm,x:0,y:r3(maxY+6),w:r3(w),h:r3(hh),rx:0,invert:false,bleed:0,safe:3,els:[]};
+  doc.labels.push(L); doc.setH=r3(Math.max(doc.setH,L.y+L.h));
+  doc.setW=r3(Math.max(doc.setW,L.x+L.w));
+  cur=doc.labels.length-1; view="label"; sel=[]; syncTop(); paintRail(); fit(); draw(); paintInsp();
+};
+$("#bRestore").onclick=()=>{doc.hiddenSyms=[];paintRail();msg("Palette restored.")};
+$("#fImg").onchange=async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  if(/svg/i.test(f.type)||/\.svg$/i.test(f.name)){
+    const txt=await f.text();
+    const dom=new DOMParser().parseFromString(txt,"image/svg+xml");
+    const svg=dom.querySelector("svg"); if(!svg){msg("That SVG could not be read.");return}
+    let vb=svg.getAttribute("viewBox");
+    if(!vb){const w=parseFloat(svg.getAttribute("width"))||100,h=parseFloat(svg.getAttribute("height"))||100;vb=`0 0 ${w} ${h}`}
+    const n=vb.split(/[\s,]+/).map(Number);
+    const a=addAsset({kind:"svg",name:f.name,vb,inner:svg.innerHTML,ratio:n[2]/n[3]});
+    placeAsset(a.id);
+  }else{
+    const href=await toDataURL(f);
+    const dim=await imgSize(href);
+    const a=addAsset({kind:"image",name:f.name,href,ratio:dim.w/dim.h});
+    placeAsset(a.id);
+  }
+  ev.target.value="";
+};
+$("#bPdf").onclick=()=>$("#fPdf").click();
+$("#fPdf").onchange=async ev=>{
+  const f=ev.target.files[0]; if(!f) return; ev.target.value="";
+  msg("Rasterising "+f.name+"…");
+  try{
+    await needPdfJs();
+    const buf=await f.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    const page=await pdf.getPage(1);
+    const vp=page.getViewport({scale:1});
+    const scale=Math.min(4000/vp.width, 12);
+    const v2=page.getViewport({scale});
+    const cn=document.createElement("canvas"); cn.width=v2.width; cn.height=v2.height;
+    await page.render({canvasContext:cn.getContext("2d"),viewport:v2}).promise;
+    const href=cn.toDataURL("image/png");
+    const ht=8, wd=r3(ht*v2.width/v2.height);
+    place({id:uid(),type:"image",name:f.name,x:2,y:2,w:wd,h:ht,rot:0,href,fit:"xMidYMid meet",tint:L_isDark()?"dropwhite":"none",lock:false});
+    msg("Placed as a raster image at "+Math.round(scale*72)+" dpi. Ask the supplier for SVG if you need it vector.");
+  }catch(e){ msg("Could not read that file. Save it as SVG from Illustrator and place it that way."); }
+};
+function L_isDark(){return !!curLabel().invert}
+const toDataURL=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+const imgSize=href=>new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.naturalWidth,h:i.naturalHeight});i.src=href});
+function needPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res()};
+    s.onerror=rej; document.head.appendChild(s);
+  });
+}
+function msg(t){$("#stMsg").textContent=t; clearTimeout(msg._t); msg._t=setTimeout(()=>$("#stMsg").textContent="",6000)}
+</script>
+
+<script>
+/* ============================================================
+   INSPECTOR
+   ============================================================ */
+function row(label,html){return `<div class="fld"><label>${label}</label>${html}</div>`}
+function num(k,v,step){return `<input type="number" data-k="${k}" value="${v}" step="${step||0.1}">`}
+
+function paintInsp(valuesOnly){
+  const L=curLabel(), box=$("#inspBody");
+  if(valuesOnly && box.dataset.for===(sel[0]||"")){
+    const el=L.els.find(e=>e.id===sel[0]); if(!el) return;
+    box.querySelectorAll("[data-k]").forEach(i=>{ if(document.activeElement!==i && el[i.dataset.k]!==undefined) i.value=el[i.dataset.k]});
+    return;
+  }
+  if(!sel.length){ box.dataset.for=""; box.innerHTML=labelPanel(L); bindLabel(L); return; }
+  const el=L.els.find(e=>e.id===sel[0]);
+  if(!el){box.innerHTML=labelPanel(L);bindLabel(L);return}
+  box.dataset.for=el.id;
+
+  let h=`<div class="sech" style="border-bottom:1px solid var(--line)"><span>${el.type==="serial"?"Serial number":el.type}</span>
+     <button class="btn sm" id="iDel">Delete</button></div>`;
+
+  h+=`<div class="grid4">
+    <div class="u"><span>X mm</span>${num("x",r3(el.x))}</div>
+    <div class="u"><span>Y mm</span>${num("y",r3(el.y))}</div>
+    <div class="u"><span>W mm</span>${num("w",r3(el.w))}</div>
+    <div class="u"><span>${el.type==="text"||el.type==="serial"?"SIZE mm":"H mm"}</span>
+      ${el.type==="text"||el.type==="serial"?num("size",r3(el.size),0.05):num("h",r3(el.h))}</div></div>`;
+
+  if(el.type==="text"||el.type==="serial"){
+    if(el.type==="serial"){
+      h+=row("Applies to",`<select data-k="kind"><option value="bike"${el.kind==="bike"?" selected":""}>Bike serial</option>
+        <option value="frame"${el.kind==="frame"?" selected":""}>Frame serial</option></select>`);
+      h+=`<div class="hint" style="padding:0 11px">Variable data. The value shown is the first serial in the run — set the run under <b>Serial numbers</b>.</div>`;
+    }
+    h+=`<div class="fld col"><label>Text</label><textarea data-k="text">${esc(el.text)}</textarea></div>`;
+    h+=row("Font",`<select data-k="font">${["Open Sans","Arial","Helvetica","Arial Narrow","IBM Plex Mono"].map(f=>`<option${el.font===f?" selected":""}>${f}</option>`).join("")}</select>`);
+    h+=`<div class="grid4">
+      <div class="u"><span>WEIGHT</span><select data-k="weight">${[300,400,600,700,800].map(w=>`<option${+el.weight===w?" selected":""}>${w}</option>`).join("")}</select></div>
+      <div class="u"><span>TRACK</span>${num("ls",r3(el.ls),0.01)}</div>
+      <div class="u"><span>LEAD</span>${num("lh",r3(el.lh),0.05)}</div>
+      <div class="u"><span>ROT °</span>${num("rot",r3(el.rot||0),1)}</div></div>`;
+    h+=`<div class="seg" data-seg="align">${[["start","Left"],["middle","Centre"],["end","Right"]]
+        .map(([v,t])=>`<button data-v="${v}" class="${el.align===v?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=`<div class="seg" data-seg="color">${[["#fff","White"],["#000","Black"]]
+        .map(([v,t])=>`<button data-v="${v}" class="${el.color===v?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=row("Force caps",`<input type="checkbox" data-k="upper" ${el.upper?"checked":""} style="flex:0">`);
+  }
+  if(el.type==="symbol"){
+    h+=row("Mark",`<select data-k="sym">${Object.entries(SYMBOLS).map(([k,s])=>`<option value="${k}"${el.sym===k?" selected":""}>${s.n}</option>`).join("")}</select>`);
+    h+=`<div class="seg" data-seg="color">${[["#fff","White"],["#000","Black"]]
+        .map(([v,t])=>`<button data-v="${v}" class="${el.color===v?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=row("Keep ratio",`<button class="btn sm" id="iRatio" style="flex:0 0 auto">Reset to true ratio</button>`);
+    h+=row("Rotate °",num("rot",r3(el.rot||0),1));
+  }
+  if(el.type==="rect"){
+    h+=`<div class="grid4">
+      <div class="u"><span>RADIUS</span>${num("rx",r3(el.rx||0),0.1)}</div>
+      <div class="u"><span>STROKE</span>${num("sw",r3(el.sw||0),0.05)}</div>
+      <div class="u"><span>ROT °</span>${num("rot",r3(el.rot||0),1)}</div>
+      <div class="u"><span></span></div></div>`;
+    h+=`<div class="seg" data-seg="fill">${[["#fff","White"],["#000","Black"],["none","None"]]
+        .map(([v,t])=>`<button data-v="${v}" class="${el.fill===v?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=row("Stroke",`<select data-k="stroke"><option value="none"${el.stroke==="none"?" selected":""}>none</option>
+      <option value="#fff"${el.stroke==="#fff"?" selected":""}>white</option>
+      <option value="#000"${el.stroke==="#000"?" selected":""}>black</option></select>`);
+  }
+  if(el.type==="line"){
+    h+=`<div class="grid4"><div class="u"><span>WEIGHT</span>${num("sw",r3(el.sw||0.2),0.05)}</div>
+      <div class="u"><span>ROT °</span>${num("rot",r3(el.rot||0),1)}</div><div class="u"><span></span></div><div class="u"><span></span></div></div>`;
+    h+=`<div class="seg" data-seg="color">${[["#fff","White"],["#000","Black"]]
+        .map(([v,t])=>`<button data-v="${v}" class="${el.color===v?"on":""}">${t}</button>`).join("")}</div>`;
+  }
+  if(el.type==="image"||el.type==="svg"){
+    h+=row("File",`<span class="chip">${esc(el.name||"placed art")}</span>`);
+    h+=row("Colour",`<select data-k="tint">${Object.entries(TINTS).map(([k,t])=>
+      `<option value="${k}"${(el.tint||"none")===k?" selected":""}>${t}</option>`).join("")}</select>`);
+    h+=row("Rotate °",num("rot",r3(el.rot||0),1));
+    if(el.type==="svg") h+=`<div class="seg" data-seg="color">${[["#fff","White"],["#000","Black"]]
+        .map(([v,t])=>`<button data-v="${v}" class="${el.color===v?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=row("Fit",`<button class="btn sm" id="iRatio" style="flex:0 0 auto">Reset to true ratio</button>`);
+  }
+
+  h+=`<div class="sech" style="border-top:1px solid var(--line)"><span>Align inside label</span></div>
+   <div class="grid4" style="padding-bottom:10px">
+     <button class="btn sm" data-al="l">◧ L</button><button class="btn sm" data-al="c">▣ C</button>
+     <button class="btn sm" data-al="r">◨ R</button><button class="btn sm" data-al="m">▤ M</button></div>`;
+  h+=`<div class="grid4" style="padding-bottom:14px">
+     <button class="btn sm" data-ord="front">Front</button><button class="btn sm" data-ord="back">Back</button>
+     <button class="btn sm" data-ord="dup">Duplicate</button><button class="btn sm" data-ord="lock">${el.lock?"Unlock":"Lock"}</button></div>`;
+
+  box.innerHTML=h; bindEl(el,L);
+}
+
+function labelPanel(L){
+  const custom = L.shape==="custom";
+  const s=custom?{note:"Custom label — width, height and corner radius are yours to set. Use this for box and packaging labels."}:SHAPES[L.shape];
+  return `<div class="sech" style="border-bottom:1px solid var(--line)"><span>Label</span></div>
+  <div class="fld"><label>Name</label><input type="text" data-lk="name" value="${esc(L.name)}"></div>
+  <div class="grid4">
+    <div class="u"><span>X mm</span><input type="number" data-lk="x" step="0.1" value="${r3(L.x)}"></div>
+    <div class="u"><span>Y mm</span><input type="number" data-lk="y" step="0.1" value="${r3(L.y)}"></div>
+    <div class="u"><span>W mm</span><input type="number" ${custom?'data-lk="w" step="0.5"':"disabled"} value="${r3(L.w)}"></div>
+    <div class="u"><span>H mm</span><input type="number" ${custom?'data-lk="h" step="0.5"':"disabled"} value="${r3(L.h)}"></div></div>
+  <div class="fld"><label>Safe margin</label><input type="number" data-lk="safe" step="0.1" value="${r3(L.safe)}"></div>
+  ${custom?`<div class="fld"><label>Corner radius</label><input type="number" data-lk="rx" step="0.5" value="${r3(L.rx||0)}"></div>`:""}
+  <div class="seg" data-lseg="invert">
+    <button data-v="1" class="${L.invert?"on":""}">Black label</button>
+    <button data-v="0" class="${!L.invert?"on":""}">White label</button></div>
+  <div class="hint" style="padding:8px 12px">${s.note}${custom?"":" Width and height are locked to the drawing — the die exists."}</div>
+  ${custom?`<div class="fld"><label></label><button class="btn sm" id="lDel" style="flex:0 0 auto">Delete this label</button></div>`:""}
+  <div class="sech" style="border-top:1px solid var(--line)"><span>Set</span></div>
+  <div class="grid4"><div class="u"><span>SET W</span><input type="number" value="${doc.setW}" disabled></div>
+    <div class="u"><span>SET H</span><input type="number" value="${doc.setH}" disabled></div>
+    <div class="u"><span>GAP mm</span><input type="number" data-lk="_gap" step="0.1" value="${doc.gap}"></div>
+    <div class="u"><span></span></div></div>
+  <div class="hint" style="padding:8px 12px">The drawing dimensions the labels but not the spacing between them. The default gap makes the four columns come to 187.8 mm exactly. Confirm it with Diametric before ordering.</div>`;
+}
+
+function bindLabel(L){
+  $$("#inspBody [data-lk]").forEach(i=>i.oninput=()=>{
+    const k=i.dataset.lk;
+    if(k==="name") L.name=i.value;
+    else if(k==="_gap"){ doc.gap=+i.value; relayout(); }
+    else L[k]=+i.value;
+    draw(); paintRail();
+  });
+  const seg=$("#inspBody [data-lseg]");
+  if(seg) seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{L.invert=b.dataset.v==="1";paintInsp();draw();paintRail()});
+  const ld=$("#lDel");
+  if(ld) ld.onclick=()=>{
+    if(!confirm(`Delete "${L.name}" and everything on it?`)) return;
+    doc.labels=doc.labels.filter(x=>x.id!==L.id);
+    cur=Math.max(0,cur-1); sel=[]; paintRail(); draw(); paintInsp();
+  };
+}
+function bindEl(el,L){
+  $$("#inspBody [data-k]").forEach(i=>{
+    i.oninput=()=>{
+      const k=i.dataset.k;
+      el[k] = i.type==="checkbox" ? i.checked : (i.type==="number" ? +i.value : i.value);
+      if(k==="sym"){const vb=SYMBOLS[el.sym].vb.split(" ").map(Number); el.w=r3(el.h*vb[2]/vb[3])}
+      draw(); paintLayers();
+    };
+  });
+  $$("#inspBody [data-seg]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    el[g.dataset.seg]=b.dataset.v; paintInsp(); draw();
+  }));
+  const del=$("#iDel"); if(del) del.onclick=()=>{L.els=L.els.filter(e=>e.id!==el.id);sel=[];draw();paintLayers();paintInsp()};
+  const rt=$("#iRatio"); if(rt) rt.onclick=async()=>{
+    if(el.type==="symbol"){const vb=SYMBOLS[el.sym].vb.split(" ").map(Number); el.w=r3(el.h*vb[2]/vb[3])}
+    if(el.type==="svg"){const vb=el.vb.split(/[\s,]+/).map(Number); el.w=r3(el.h*vb[2]/vb[3])}
+    if(el.type==="image"){const d=await imgSize(el.href); el.w=r3(el.h*d.w/d.h)}
+    draw(); paintInsp();
+  };
+  $$("#inspBody [data-al]").forEach(b=>b.onclick=()=>{
+    const bx=elBox(el);
+    if(b.dataset.al==="l") el.x=r3(L.safe);
+    if(b.dataset.al==="c") el.x=r3((L.w-bx.w)/2);
+    if(b.dataset.al==="r") el.x=r3(L.w-L.safe-bx.w);
+    if(b.dataset.al==="m") el.y=r3((L.h-bx.h)/2);
+    draw(); paintInsp();
+  });
+  $$("#inspBody [data-ord]").forEach(b=>b.onclick=()=>{
+    const i=L.els.indexOf(el), o=b.dataset.ord;
+    if(o==="front"){L.els.splice(i,1);L.els.push(el)}
+    if(o==="back"){L.els.splice(i,1);L.els.unshift(el)}
+    if(o==="dup"){const n=JSON.parse(JSON.stringify(el));n.id=uid();n.x+=1;n.y+=1;L.els.push(n);sel=[n.id]}
+    if(o==="lock"){el.lock=!el.lock}
+    draw(); paintLayers(); paintInsp();
+  });
+}
+function relayout(){
+  let x=0;
+  const order=["bike","tiltframe","frameassy","torque"];
+  const cols=[[doc.labels[0]],[doc.labels[1]],[doc.labels[2]],[doc.labels[3],doc.labels[4]]];
+  cols.forEach((col,i)=>{
+    col.forEach(L=>{L.x=r3(x)});
+    x+=col[0].w+doc.gap;
+  });
+  doc.setW=r3(x-doc.gap);
+}
+
+/* ============================================================
+   SERIAL NUMBERS
+   ============================================================ */
+let run={bike:{model:1,year:"52",location:0,major:1,minor:1,seq:1},
+         frame:{model:1,year:"52",location:0,change:1,ftype:"R",seq:1},qty:200};
+
+function paintSerial(){
+  const sel1=(k,map,val,kind)=>`<select data-s="${kind}.${k}">${Object.entries(map)
+    .map(([v,t])=>`<option value="${v}"${String(val)===String(v)?" selected":""}>${v} — ${t}</option>`).join("")}</select>`;
+  $("#serialBody").innerHTML=`
+  <div class="two">
+    <div>
+      <div class="sech" style="padding-left:0">Bike serial · 11 characters</div>
+      ${row("Bike model",sel1("model",SERIAL.model,run.bike.model,"bike"))}
+      ${row("Year",sel1("year",SERIAL.year,run.bike.year,"bike"))}
+      ${row("Location",sel1("location",SERIAL.location,run.bike.location,"bike"))}
+      ${row("Major change",`<input type="number" data-s="bike.major" value="${run.bike.major}" min="0" max="9">`)}
+      ${row("Minor change",`<input type="number" data-s="bike.minor" value="${run.bike.minor}" min="0" max="9">`)}
+      ${row("First serial",`<input type="number" data-s="bike.seq" value="${run.bike.seq}" min="1">`)}
+      <div class="serialbig" id="bikePrev"></div>
+      <div style="margin-top:8px">
+        <span class="chip">1 model</span><span class="chip">2 year</span><span class="chip">1 location</span>
+        <span class="chip">2 change level</span><span class="chip">5 sequence</span></div>
+    </div>
+    <div>
+      <div class="sech" style="padding-left:0">Frame serial · 11 characters</div>
+      ${row("Bike model",sel1("model",SERIAL.model,run.frame.model,"frame"))}
+      ${row("Year",sel1("year",SERIAL.year,run.frame.year,"frame"))}
+      ${row("Location",sel1("location",SERIAL.location,run.frame.location,"frame"))}
+      ${row("Change level",`<input type="number" data-s="frame.change" value="${run.frame.change}" min="0" max="9">`)}
+      ${row("Frame type",sel1("ftype",SERIAL.ftype,run.frame.ftype,"frame"))}
+      ${row("First serial",`<input type="number" data-s="frame.seq" value="${run.frame.seq}" min="1">`)}
+      <div class="serialbig" id="framePrev"></div>
+      <div style="margin-top:8px">
+        <span class="chip">1 model</span><span class="chip">2 year</span><span class="chip">1 location</span>
+        <span class="chip">1 change</span><span class="chip">1 type</span><span class="chip">5 sequence</span></div>
+    </div>
+  </div>
+  <div class="fld" style="padding-left:0;margin-top:14px"><label>How many</label>
+    <input type="number" data-s="qty" value="${run.qty}" min="1" max="10000" style="max-width:120px">
+    <button class="btn" id="sApply">Put the first serial on the labels</button>
+    <button class="btn pri" id="sCsv">Download variable-data CSV</button></div>
+  <div class="warnbox"><b>One thing to settle before this goes to print.</b>
+    The two artwork serials in DT33106 are <span class="chip">0420110000A</span> on the bike and
+    <span class="chip">042011000A0</span> on the frame — the same characters in a different order, and neither
+    matches the 11-character scheme in your workbook. The scheme gives
+    <span class="chip">15201100001</span> and <span class="chip">1520 1R00001</span>. Confirm which is right
+    before Diametric cut a plate.</div>
+  <table class="dt" id="sTable"></table>`;
+  $$("#serialBody [data-s]").forEach(i=>i.oninput=()=>{
+    const p=i.dataset.s.split(".");
+    if(p.length===1) run[p[0]]=+i.value; else run[p[0]][p[1]]=isNaN(i.value)||p[1]==="year"||p[1]==="ftype"?i.value:+i.value;
+    refreshSerial();
+  });
+  $("#sApply").onclick=()=>{
+    doc.labels.forEach(L=>L.els.forEach(e=>{
+      if(e.type==="serial") e.text = e.kind==="frame"?frameSerial(run.frame):bikeSerial(run.bike);
+    }));
+    draw(); paintLayers(); msg("First serial applied to every serial field."); close$("#mSerial");
+  };
+  $("#sCsv").onclick=downloadSerialCsv;
+  refreshSerial();
+}
+function refreshSerial(){
+  $("#bikePrev").textContent=bikeSerial(run.bike);
+  $("#framePrev").textContent=frameSerial(run.frame);
+  let rows=`<tr><th>#</th><th>Bike serial</th><th>Frame serial</th></tr>`;
+  for(let i=0;i<Math.min(run.qty,12);i++){
+    rows+=`<tr><td>${i+1}</td><td>${bikeSerial({...run.bike,seq:run.bike.seq+i})}</td>
+      <td>${frameSerial({...run.frame,seq:run.frame.seq+i})}</td></tr>`;
+  }
+  if(run.qty>12) rows+=`<tr><td colspan="3" style="color:var(--dim)">… ${run.qty-12} more in the CSV</td></tr>`;
+  $("#sTable").innerHTML=rows;
+}
+function downloadSerialCsv(){
+  let csv="Label Set,Bike serial,Frame serial\n";
+  for(let i=0;i<run.qty;i++) csv+=`${i+1},${bikeSerial({...run.bike,seq:run.bike.seq+i})},${frameSerial({...run.frame,seq:run.frame.seq+i})}\n`;
+  dl(new Blob([csv],{type:"text/csv"}),`MUOV_serials_${run.bike.year}_${run.qty}.csv`);
+}
+
+/* ============================================================
+   SPEC SHEET
+   ============================================================ */
+function specRows(){
+  const out=[];
+  doc.labels.forEach(L=>{
+    L.els.forEach(e=>{
+      const b=elBox(e);
+      out.push({label:L.name,shape:`${r3(L.w)}×${r3(L.h)}`,type:e.type,
+        content:(e.type==="text"||e.type==="serial")?String(e.text).replace(/\n/g," ⏎ "):(e.type==="symbol"?SYMBOLS[e.sym].n:(e.name||"—")),
+        x:r3(b.x),y:r3(b.y),w:r3(b.w),h:r3(b.h),
+        size:(e.type==="text"||e.type==="serial")?r3(e.size):"",
+        font:(e.type==="text"||e.type==="serial")?`${e.font} ${e.weight}`:"",
+        colour:e.color||e.fill||((e.tint&&e.tint!=="none")?TINTS[e.tint]:"")||""});
+    });
+  });
+  return out;
+}
+function paintSpec(){
+  const rows=specRows();
+  $("#specBody").innerHTML=`
+  <div class="okbox">Every measurement is from the top-left corner of that label's die-line, in millimetres.
+  Hand this to Diametric alongside the SVG.</div>
+  <table class="dt"><tr><th>Label</th><th>Die</th><th>Type</th><th>Content</th><th>X</th><th>Y</th><th>W</th><th>H</th><th>pt size</th><th>Font</th><th>Colour</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.shape}</td><td>${r.type}</td><td>${esc(r.content)}</td>
+    <td>${r.x}</td><td>${r.y}</td><td>${r.w}</td><td>${r.h}</td><td>${r.size}</td><td>${esc(r.font)}</td><td>${r.colour}</td></tr>`).join("")}
+  </table>`;
+  $("#bSpecCsv").onclick=()=>{
+    const h=["Label","Die mm","Type","Content","X mm","Y mm","W mm","H mm","Size mm","Font","Colour"];
+    const csv=[h.join(",")].concat(rows.map(r=>[r.label,r.shape,r.type,`"${r.content.replace(/"/g,'""')}"`,r.x,r.y,r.w,r.h,r.size,r.font,r.colour].join(","))).join("\n");
+    dl(new Blob([csv],{type:"text/csv"}),"MUOV_label_spec.csv");
+  };
+}
+
+/* ============================================================
+   EXPORT
+   ============================================================ */
+function buildSVG(which,opts){
+  const o=Object.assign({die:true,px:false},opts||{});
+  const list = which==="set" ? doc.labels : [doc.labels[which]];
+  const W = which==="set" ? doc.setW : list[0].w;
+  const H = which==="set" ? doc.setH : list[0].h;
+  const off = which==="set" ? null : {x:list[0].x,y:list[0].y};
+  let body=list.map(L=>labelMarkup(off?Object.assign({},L,{x:0,y:0}):L,{die:false,safe:false})).join("\n");
+  let die="";
+  if(o.die) die=`<g id="cut-profile-not-printed">`+list.map(L=>{
+      const p=pathOf(L), tx=off?0:L.x, ty=off?0:L.y;
+      return `<path d="${p}" transform="translate(${r3(tx)},${r3(ty)})" fill="none" stroke="#FF00A0" stroke-width="0.12"/>`;
+    }).join("")+`</g>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="${r3(W)}mm" height="${r3(H)}mm" viewBox="0 0 ${r3(W)} ${r3(H)}">
+<title>${esc(doc.title)} — ${which==="set"?"complete set":doc.labels[which].name}</title>
+<desc>MUOV Label Studio. Units are millimetres, 1 user unit = 1 mm. Die-line from Diametric DT33106 job 20404 Rev A0. Typeface Open Sans.</desc>
+${FILTERS}
+<g id="artwork">
+${body}
+</g>
+${die}
+</svg>`;
+}
+function paintExport(){
+  $("#exportBody").innerHTML=`
+  <div class="fld col"><label>What to export</label>
+    <select id="xWhat"><option value="set">The complete set — ${r3(doc.setW)} × ${r3(doc.setH)} mm</option>
+    ${doc.labels.map((L,i)=>`<option value="${i}">${esc(L.name)} — ${r3(L.w)} × ${r3(L.h)} mm</option>`).join("")}</select></div>
+  <div class="fld"><label>Cut profile</label><input type="checkbox" id="xDie" checked style="flex:0"></div>
+  <div class="fld"><label>PNG dpi</label><select id="xDpi"><option>600</option><option selected>1200</option><option>2400</option></select></div>
+  <div class="fld" style="gap:8px;padding-top:12px">
+    <button class="btn pri" id="xSvg">Download SVG</button>
+    <button class="btn" id="xPng">Download PNG</button>
+    <button class="btn" id="xPdf">Print / save as PDF</button></div>
+  <div class="warnbox"><b>Text stays live in the SVG.</b> Diametric need Open Sans installed, or ask them to
+  outline the text on receipt. Send the spec sheet with it so any substitution is caught.</div>
+  <div class="okbox">The cut profile is exported on its own layer, named <span class="chip">cut-profile-not-printed</span>,
+  in magenta — the same convention as the Diametric drawing.</div>`;
+  $("#xSvg").onclick=()=>{
+    const w=$("#xWhat").value, which=w==="set"?"set":+w;
+    dl(new Blob([buildSVG(which,{die:$("#xDie").checked})],{type:"image/svg+xml"}),
+       `MUOV_${w==="set"?"label_set":slug(doc.labels[+w].name)}.svg`);
+  };
+  $("#xPng").onclick=async()=>{
+    const w=$("#xWhat").value, which=w==="set"?"set":+w, dpi=+$("#xDpi").value;
+    const svg=buildSVG(which,{die:$("#xDie").checked});
+    const W=which==="set"?doc.setW:doc.labels[which].w, H=which==="set"?doc.setH:doc.labels[which].h;
+    const px=v=>Math.round(v/25.4*dpi);
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas"); c.width=px(W); c.height=px(H);
+      const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height);
+      g.drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>dl(b,`MUOV_${w==="set"?"label_set":slug(doc.labels[+w].name)}_${dpi}dpi.png`));
+    };
+    img.onerror=()=>msg("PNG export failed — placed PDF art can block it. Use the SVG.");
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  };
+  $("#xPdf").onclick=()=>{
+    const w=$("#xWhat").value, which=w==="set"?"set":+w;
+    const svg=buildSVG(which,{die:$("#xDie").checked});
+    const W=which==="set"?doc.setW:doc.labels[which].w, H=which==="set"?doc.setH:doc.labels[which].h;
+    const win=window.open("","_blank");
+    win.document.write(`<html><head><title>${esc(doc.title)}</title>
+      <style>@page{size:${r3(W+10)}mm ${r3(H+10)}mm;margin:5mm}body{margin:0}</style></head>
+      <body>${svg}<script>onload=()=>print()<\/script></body></html>`);
+    win.document.close();
+  };
+}
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+function syncTop(){
+  $("#bDie").classList.toggle("on",showDie);
+  $("#bSafe").classList.toggle("on",showSafe);
+  $("#bGrid").classList.toggle("on",showGrid);
+  $("#bSetView").classList.toggle("on",view==="set");
+}
+$("#bDie").onclick=()=>{showDie=!showDie;syncTop();draw()};
+$("#bSafe").onclick=()=>{showSafe=!showSafe;syncTop();draw()};
+$("#bGrid").onclick=()=>{showGrid=!showGrid;syncTop();draw()};
+$("#bSetView").onclick=()=>{view=view==="set"?"label":"set";sel=[];syncTop();fit();draw();paintRail();paintInsp()};
+$("#zIn").onclick=()=>{zoom=Math.min(60,zoom*1.25);draw()};
+$("#zOut").onclick=()=>{zoom=Math.max(2,zoom/1.25);draw()};
+$("#zFit").onclick=()=>{fit();draw()};
+function fit(){
+  const W=view==="set"?doc.setW:curLabel().w;
+  const avail=$("#stage").clientWidth-70;
+  zoom=Math.max(2,Math.min(60,avail/(W+8)));
+}
+$("#bSerial").onclick=()=>{paintSerial();open$("#mSerial")};
+$("#bSpec").onclick=()=>{paintSpec();open$("#mSpec")};
+$("#bExport").onclick=()=>{paintExport();open$("#mExport")};
+$("#bNew").onclick=()=>{if(confirm("Start a new set? Anything unsaved is lost.")){doc=defaultDoc();cur=0;sel=[];boot()}};
+$("#bSave").onclick=()=>dl(new Blob([JSON.stringify(doc,null,1)],{type:"application/json"}),`${slug(doc.title)}.json`);
+$("#bOpen").onclick=()=>$("#fProj").click();
+$("#fProj").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+  try{doc=JSON.parse(await f.text());cur=0;sel=[];boot();msg("Project opened.")}catch(e){msg("That file is not a Label Studio project.")}
+  ev.target.value="";};
+function open$(s){$(s).classList.add("on")}
+function close$(s){$(s).classList.remove("on")}
+$$("[data-close]").forEach(b=>b.onclick=()=>b.closest(".mask").classList.remove("on"));
+$$(".mask").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("on")});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot(){ doc.assets=doc.assets||[]; doc.hiddenSyms=doc.hiddenSyms||[]; libMerge(); syncTop(); paintRail(); fit(); draw(); paintInsp(); }
+document.fonts && document.fonts.ready.then(()=>draw());
+boot();
+</script>
+</body>
+</html>
