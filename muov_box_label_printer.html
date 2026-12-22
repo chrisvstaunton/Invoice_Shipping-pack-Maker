@@ -148,6 +148,8 @@ button{cursor:pointer}
         <div class="fld"><label>Change maj/min</label>
           <input type="number" id="fMaj" min="0" max="9" style="max-width:52px">
           <input type="number" id="fMin" min="0" max="9" style="max-width:52px"></div>
+        <div class="fld" id="rowFrame"><label>Frame type</label><select id="fFrame"><option value="R">R — Road</option><option value="M">M — MTB</option><option value="T">T — Tri</option><option value="D">D — Direct Drive</option><option value="">None — bike serial (reprint)</option></select></div>
+        <div class="hint" id="serHint"></div>
         <div class="fld"><label>Serial no.</label><input type="number" id="fSeq" min="1" max="99999"></div>
         <div class="fld"><label>Or type it</label><input type="text" id="fManual" maxlength="16" placeholder="override"></div>
       </div>
@@ -159,8 +161,8 @@ button{cursor:pointer}
         <div class="boxrow" style="color:var(--dim);font-size:10px;font-family:var(--mono)">
           <span>CODE</span><span>NAME</span><span>KG</span><span>ON</span></div>
         <div id="boxRows"></div>
-        <div class="seg" id="segKit" style="margin-top:8px"><button data-v="bike">Bike only · 3 boxes</button><button data-v="kit">Full kit + mat · 4 boxes</button></div>
-        <div class="hint">Full kit adds the MAT BOX (MB) as box 4, so every label reads BOX n / 4. Untick a box and the rest renumber automatically, e.g. 1/2 and 2/2. Bike serial is the same on every box, so the set stays matched. The box code is appended to make each box serial unique.</div>
+        <div class="seg" id="segKit" style="margin-top:8px"><button data-v="frame">Frame only · 1 box</button><button data-v="bike">Bike only · 3 boxes</button><button data-v="kit">Full kit + mat · 4 boxes</button></div>
+        <div class="hint">Full kit adds the MAT BOX (MB) as box 4, so every label reads BOX n / 4. Untick a box and the rest renumber automatically, e.g. 1/2 and 2/2. Frame only gives the frame serial with its type letter, e.g. 16201R00117, and works only with the BASE BOX off. The serial is the same on every box, so the set stays matched. The box code is appended to make each box serial unique.</div>
       </div>
     </div>
 
@@ -2523,7 +2525,7 @@ const DEFAULTS={
   variant:"full",
   paper:"zebra", scale:"fit",
   showFR:true, showIT:true, showES:true,
-  model:"1", year:"62", loc:"0", maj:"1", min:"1", seq:1, manual:"",
+  model:"1", year:"62", loc:"0", maj:"1", min:"1", seq:1, manual:"", ftype:"R",
   ecc:"M",
   qr:"https://muov.bike/b/{boxserial}",
   qrInt:"https://www.muov.bike",
@@ -2557,13 +2559,26 @@ function save(){
 
 function serial(){
   if(S.manual.trim()) return S.manual.trim().toUpperCase();
-  return `${S.model}${S.year}${S.loc}${S.maj}${S.min}${String(S.seq).padStart(5,"0")}`;
+  return `${S.model}${S.year}${S.loc}${S.maj}${frameOrder()&&S.ftype?S.ftype:S.min}${String(S.seq).padStart(5,"0")}`;
+}
+/* Frame serials carry a type letter in place of the minor change digit.
+   Only valid when the base box is not in the order. */
+const FTYPES={R:"ROAD",M:"MTB",T:"TRI",D:"DIRECT DRIVE"};
+function baseOn(){ return S.boxes[0].on }
+function frameOrder(){ return !baseOn() && S.boxes[1].on }
+function frameLetter(){ const m=serial().match(/[A-Z]/); return m?m[0]:"" }
+function serialError(){
+  const s=serial();
+  if(!/[A-Z]/.test(s)) return "";
+  if(baseOn()) return `${s} is a frame-only serial. Untick BASE BOX, or use a bike serial.`;
+  if(!/^\d{5}[RMTD]\d{5}$/.test(s)) return `${s} is not a valid frame serial. Expected e.g. 16201R00117 (letter R, M, T or D).`;
+  return "";
 }
 function boxSerial(b){ return `${serial()}-${b.code}` }
 function qrPayload(b){
   const src = S.variant==="internal" ? S.qrInt : S.qr;
   return src.replace(/\{serial\}/g,serial()).replace(/\{box\}/g,b.code)
-             .replace(/\{boxserial\}/g,boxSerial(b)).replace(/\{gtin\}/g,S.gtin);
+             .replace(/\{boxserial\}/g,boxSerial(b)).replace(/\{gtin\}/g,frameLetter()?"":S.gtin);
 }
 
 /* ---------- QR as vector ---------- */
@@ -2637,13 +2652,13 @@ function labelSvg(b){
   /* ---- identification + QR ---- */
   g+=qrSvg(qrPayload(b),45,19.5,28,S.ecc);
   g+=txt(internal?"www.MUOV.BIKE":"MRP QR",59,47.8,2.2,{align:"middle",fill:"#555"});
-  const isMat=b.code==="MB";
-  g+=txt(isMat?"TB002 KIT \u00b7 EXERCISE MAT":"TB002 INDOOR TRAINING BIKE",3,19.8,2.45,{w:700});
-  g+=txt(isMat?"KIT / BIKE SERIAL":"BIKE SERIAL",3,25,2.2,{ls:0.15});
+  const isMat=b.code==="MB", fl=frameLetter();
+  g+=txt(isMat?"TB002 KIT \u00b7 EXERCISE MAT":fl?`TB002 FRAME \u00b7 ${FTYPES[fl]||fl}`:"TB002 INDOOR TRAINING BIKE",3,19.8,2.45,{w:700});
+  g+=txt((isMat?"KIT / ":"")+(fl?"FRAME SERIAL":"BIKE SERIAL"),3,25,2.2,{ls:0.15});
   g+=txt(serial(),3,28,4.4,{w:800});
   g+=txt("BOX SERIAL",3,35.5,2.2,{ls:0.15});
   g+=txt(boxSerial(b),3,38.5,3.3,{w:700});
-  g+=txt(`GTIN ${S.gtin}`,3,44.5,2.5,{});
+  if(!fl) g+=txt(`GTIN ${S.gtin}`,3,44.5,2.5,{});
   g+=rule(51);
 
   let idY;
@@ -2690,7 +2705,7 @@ function labelSvg(b){
   }
 
   /* ---- identity block (both variants) ---- */
-  g+=txt(b.code==="MB"?"Exercise mat / Tapis d\u2019exercice":"Indoor training bike / V\u00e9lo d\u2019entra\u00eenement d\u2019int\u00e9rieur",3,idY,2.5,{w:600});
+  g+=txt(b.code==="MB"?"Exercise mat / Tapis d\u2019exercice":fl?"Indoor bike frame / Cadre de v\u00e9lo d\u2019int\u00e9rieur":"Indoor training bike / V\u00e9lo d\u2019entra\u00eenement d\u2019int\u00e9rieur",3,idY,2.5,{w:600});
   g+=txt(S.co+", "+S.ad1,3,idY+4.5,2.4,{});
   g+=txt(S.ad2,3,idY+8,2.4,{});
   g+=txt(S.contact,3,idY+11.5,2.4,{});
@@ -2705,7 +2720,14 @@ function labelSvg(b){
    UI
    ============================================================ */
 function paint(){
+  const err=serialError(), fo=frameOrder();
   $("#serPrev").textContent=serial();
+  $("#serPrev").style.color=err?"#ff6b6b":"";
+  $("#rowFrame").style.display=fo?"":"none";
+  $("#fMin").disabled=fo&&!!S.ftype; $("#fMin").style.opacity=$("#fMin").disabled?".35":"";
+  $("#serHint").textContent=err||(fo&&S.ftype&&!S.manual.trim()?"Frame only: the type letter replaces the minor change digit.":"");
+  $("#serHint").style.color=err?"#ff6b6b":"";
+  ["#bPdf","#bSvg","#bPrint"].forEach(q=>{ const e=$(q); if(e) e.disabled=!!err });
   const internal = S.variant==="internal";
   $$("#segVariant button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.variant));
   $$("[data-only]").forEach(el=>el.style.display = el.dataset.only===S.variant ? (el.id==="secToggles"?"flex":"") : "none");
@@ -2722,6 +2744,10 @@ function paint(){
   $("#scaleRow").style.display = S.paper==="a4" ? "" : "none";
   applyPageSize();
   const on=S.boxes.filter(b=>b.on);
+  if(err){
+    $("#sheet").innerHTML=`<div style="color:#ff6b6b;padding:40px;max-width:420px">${esc(err)}</div>`;
+    $("#stMsg").textContent=err; save(); return;
+  }
   $("#sheet").innerHTML=on.map(b=>
     `<div class="lblwrap"><div class="lbl">${labelSvg(b)}</div>
      <div class="lblcap">${b.code} \u00b7 ${boxSerial(b)}</div></div>`).join("")
@@ -2768,7 +2794,7 @@ function paintLogo(){
 }
 function paintKit(){
   const mb=S.boxes.find(b=>b.code==="MB"), kit=!!(mb&&mb.on)&&S.boxes.filter(b=>b.on).length===4;
-  $$("#segKit button").forEach(b=>b.classList.toggle("on",b.dataset.v===(kit?"kit":(mb&&mb.on?"":"bike"))));
+  $$("#segKit button").forEach(b=>b.classList.toggle("on",b.dataset.v===(kit?"kit":frameOrder()&&S.boxes.filter(b=>b.on).length===1?"frame":(baseOn()&&!(mb&&mb.on)?"bike":""))));
 }
 function paintBoxes(){
   $("#boxRows").innerHTML=S.boxes.map((b,i)=>`
@@ -2787,7 +2813,7 @@ function paintBoxes(){
 function bind(){
   const yr=$("#fYear");
   yr.innerHTML=Object.entries(YEARS).map(([k,v])=>`<option value="${k}">${k} \u2014 ${v}</option>`).join("");
-  const map={fModel:"model",fYear:"year",fLoc:"loc",fMaj:"maj",fMin:"min",fSeq:"seq",fManual:"manual",
+  const map={fModel:"model",fYear:"year",fLoc:"loc",fMaj:"maj",fMin:"min",fSeq:"seq",fManual:"manual",fFrame:"ftype",
              fQr:"qr",fQrInt:"qrInt",fEcc:"ecc",fGtin:"gtin",fCo:"co",fAd1:"ad1",fAd2:"ad2",fContact:"contact",
              fRef:"ref",fRefInt:"refInt",fScale:"scale"};
   Object.entries(map).forEach(([id,k])=>{
@@ -2796,8 +2822,9 @@ function bind(){
     el.oninput=()=>{ S[k]= el.type==="number" ? +el.value : el.value; paint() };
   });
   $$("#segVariant button").forEach(b=>b.onclick=()=>{ S.variant=b.dataset.v; paint() });
-  $$("#segKit button").forEach(btn=>btn.onclick=()=>{ const kit=btn.dataset.v==="kit";
-    S.boxes.forEach(b=>{ b.on = b.code==="MB" ? kit : true }); paintBoxes(); paint() });
+  $$("#segKit button").forEach(btn=>btn.onclick=()=>{ const v=btn.dataset.v;
+    S.boxes.forEach((b,i)=>{ b.on = v==="frame" ? i===1 : (b.code==="MB" ? v==="kit" : true) });
+    if(v==="frame"&&!S.ftype){ S.ftype="R"; $("#fFrame").value="R" } paintBoxes(); paint() });
   $$("#segPaper button").forEach(b=>b.onclick=()=>{ S.paper=b.dataset.v; paint() });
   ["FR","IT","ES"].forEach(k=>{ const c=$("#t"+k); c.checked=!!S["show"+k];
     c.onchange=()=>{ S["show"+k]=c.checked; paint() }; });
